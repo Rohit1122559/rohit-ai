@@ -161,6 +161,7 @@ def ask():
         r"(?:my name is|mera naam)\s+([a-zA-Z]+)",
         q, re.IGNORECASE
     )
+
     if match:
         name = match.group(1)
         save_name(name)
@@ -182,16 +183,21 @@ def ask():
             answer = "Answer: " + str(result)
         except:
             answer = "Calculation sahi format mein likho, jaise 25+10."
-
     elif any(w in low for w in ["hello", "hi", "नमस्ते", "नमस्कार"]):
         answer = "Namaste! Main ROHIT AI hoon. Aapki kya madad kar sakta hoon?"
 
     elif "help" in low or "मदद" in q:
         answer = "Mujhse naam, date, time aur calculation pooch sakte ho."
 
-    else:
-        answer = "Main abhi basic ROHIT AI hoon. Baad mein AI connection jodkar naye sawalon ke jawab dena sikha sakte hain."
-
+        try:
+            response = client.models.generate_content(
+                model="gemini-3.8-flash",
+                contents="You are ROHIT AI. Answer in simple Hindi or English. User question: " + q
+            )
+            answer = response.text or "Mujhe jawab nahi mila."
+        except Exception as e:
+            app.logger.exception("Gemini request failed")
+            answer = "Gemini Error: " + str(e)
     return jsonify({"answer": answer})
 
 if __name__ == "__main__":
