@@ -1,3 +1,2 @@
-profile.json
-app_backup.py
-app_safe_backup.py
+__pycache__/
+*.pyc
