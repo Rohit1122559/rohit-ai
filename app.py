@@ -189,6 +189,7 @@ def ask():
     elif "help" in low or "मदद" in q:
         answer = "Mujhse naam, date, time aur calculation pooch sakte ho."
 
+    else:
         try:
             response = client.models.generate_content(
                 model="gemini-3.8-flash",
