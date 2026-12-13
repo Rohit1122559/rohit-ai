@@ -1,0 +1,195 @@
+
+
+
+
+
+
+
+from flask import Flask, request, jsonify, render_template_string
+from datetime import datetime
+import json
+import ast
+import operator
+import re
+
+app = Flask(__name__)
+
+def get_name():
+    try:
+        with open("profile.json", "r") as f:
+            return json.load(f).get("name", "")
+    except:
+        return ""
+
+def save_name(name):
+    with open("profile.json", "w") as f:
+        json.dump({"name": name}, f)
+
+def calculate(expression):
+    operations = {
+        ast.Add: operator.add,
+        ast.Sub: operator.sub,
+        ast.Mult: operator.mul,
+        ast.Div: operator.truediv,
+        ast.Pow: operator.pow,
+        ast.USub: operator.neg,
+        ast.UAdd: operator.pos
+    }
+
+    def solve(node):
+        if isinstance(node, ast.Constant) and type(node.value) in (int, float):
+            return node.value
+        if isinstance(node, ast.BinOp) and type(node.op) in operations:
+            return operations[type(node.op)](
+                solve(node.left), solve(node.right)
+            )
+        if isinstance(node, ast.UnaryOp) and type(node.op) in operations:
+            return operations[type(node.op)](solve(node.operand))
+        raise ValueError("Invalid calculation")
+
+    tree = ast.parse(expression, mode="eval")
+    return solve(tree.body)
+
+HTML = """
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ROHIT AI</title>
+<style>
+body {
+background:#071426;
+color:white;
+font-family:Arial;
+text-align:center;
+padding:20px;
+}
+h1 {color:#00d9ff;}
+.box {
+background:#102b46;
+padding:20px;
+border-radius:18px;
+margin-top:25px;
+}
+button {
+background:#00bfff;
+color:#001525;
+border:0;
+padding:14px;
+margin:6px;
+border-radius:10px;
+font-size:16px;
+}
+input {
+padding:13px;
+width:85%;
+border-radius:10px;
+border:0;
+}
+#answer {margin-top:20px;line-height:1.6;}
+</style>
+</head>
+<body>
+<h1>ROHIT AI</h1>
+<p>Your Personal Voice Assistant</p>
+<div class="box">
+<input id="question" placeholder="Ask me anything...">
+<br><br>
+<button onclick="ask()">Ask</button>
+<button onclick="listen()">🎤 Speak</button>
+<button onclick="speakAnswer()">🔊 Speak Answer</button>
+<div id="answer">Namaste! Main ROHIT AI hoon.</div>
+</div>
+<script>
+let lastAnswer = "";
+
+async function ask() {
+    let q = document.getElementById("question").value;
+    if(!q.trim()) return;
+    document.getElementById("answer").innerText = "Thinking...";
+    let response = await fetch("/ask", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({question:q})
+    });
+    let data = await response.json();
+    lastAnswer = data.answer;
+    document.getElementById("answer").innerText = lastAnswer;
+}
+
+function listen() {
+    let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if(!Speech) {
+        alert("Voice recognition is not supported.");
+        return;
+    }
+    let rec = new Speech();
+    rec.lang = "hi-IN";
+    rec.onresult = function(e) {
+        document.getElementById("question").value =
+        e.results[0][0].transcript;
+        ask();
+    };
+    rec.start();
+}
+
+function speakAnswer() {
+    if(!lastAnswer) return;
+    let speech = new SpeechSynthesisUtterance(lastAnswer);
+    speech.lang = "hi-IN";
+    speechSynthesis.speak(speech);
+}
+</script>
+</body>
+</html>
+"""
+
+@app.route("/")
+def home():
+    return render_template_string(HTML)
+
+@app.route("/ask", methods=["POST"])
+def ask():
+    q = request.json.get("question", "").strip()
+    low = q.lower()
+    answer = ""
+
+    match = re.search(
+        r"(?:my name is|mera naam)\s+([a-zA-Z]+)",
+        q, re.IGNORECASE
+    )
+    if match:
+        name = match.group(1)
+        save_name(name)
+        answer = "Nice to meet you, " + name + "! Main tumhara naam yaad rakhunga."
+
+    elif "my name" in low or "mera naam" in low or "मेरा नाम" in q:
+        name = get_name()
+        answer = "Tumhara naam " + name + " hai." if name else "Abhi mujhe tumhara naam nahi pata. Mera naam Rohit AI hai."
+
+    elif "time" in low or "समय" in q:
+        answer = "Abhi samay hai " + datetime.now().strftime("%I:%M %p")
+
+    elif "date" in low or "तारीख" in q:
+        answer = "Aaj ki date hai " + datetime.now().strftime("%d-%m-%Y")
+
+    elif re.fullmatch(r"[0-9+\-*/().\s]+", q):
+        try:
+            result = calculate(q)
+            answer = "Answer: " + str(result)
+        except:
+            answer = "Calculation sahi format mein likho, jaise 25+10."
+
+    elif any(w in low for w in ["hello", "hi", "नमस्ते", "नमस्कार"]):
+        answer = "Namaste! Main ROHIT AI hoon. Aapki kya madad kar sakta hoon?"
+
+    elif "help" in low or "मदद" in q:
+        answer = "Mujhse naam, date, time aur calculation pooch sakte ho."
+
+    else:
+        answer = "Main abhi basic ROHIT AI hoon. Baad mein AI connection jodkar naye sawalon ke jawab dena sikha sakte hain."
+
+    return jsonify({"answer": answer})
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)
