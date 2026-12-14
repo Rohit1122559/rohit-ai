@@ -65,6 +65,24 @@ input:focus,textarea:focus{border-color:var(--cyan)}
 .top strong{font-size:11px}
 .pill{font-size:9px;padding:6px}
 }
+
+/* ROHIT AI VOICE PULSE */
+#three-container {
+ transition: filter .3s ease;
+}
+body.ai-speaking #three-container {
+ animation: rohitCorePulse 1.2s ease-in-out infinite;
+ filter: drop-shadow(0 0 12px #00aaff)
+         drop-shadow(0 0 28px #007bff);
+}
+body.ai-speaking #three-container canvas {
+ filter: brightness(1.4) saturate(1.5);
+}
+@keyframes rohitCorePulse {
+ 0%,100% { transform: scale(1); }
+ 50% { transform: scale(1.055); }
+}
+
 </style>
 </head>
 <body>
@@ -168,9 +186,24 @@ function listen(){
 }
 function speak(){
  if(!lastAnswer)return;
+
  const s=new SpeechSynthesisUtterance(lastAnswer);
  s.lang="hi-IN";
+
  speechSynthesis.cancel();
+
+ document.body.classList.add("ai-speaking");
+
+ s.onend = () => {
+  document.body.classList.remove("ai-speaking");
+  activity("Speech completed.");
+ };
+
+ s.onerror = () => {
+  document.body.classList.remove("ai-speaking");
+  activity("Speech stopped.");
+ };
+
  speechSynthesis.speak(s);
 }
 function showPanel(name,button){
