@@ -98,6 +98,7 @@ document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="E
   color:0x168cff,metalness:0.55,roughness:0.25
  });
  const sphere=new THREE.Mesh(geometry,material);
+ sphere.renderOrder=1;
  scene.add(sphere);
 
 // Neon energy rings
@@ -110,6 +111,9 @@ for(let i=0;i<3;i++){
  ring.rotation.x = Math.PI/2 + i*0.55;
  ring.rotation.y = i*0.7;
  scene.add(ring);
+ ring.material.depthTest=false;
+ ring.material.depthWrite=false;
+ ring.renderOrder=0;
  rings.push(ring);
 }
 
