@@ -10,7 +10,7 @@ body{margin:0;background:radial-gradient(circle at center,#172c55,#050812 70%);c
 header{text-align:center;padding:20px;color:#58eaff;font-size:25px;font-weight:bold}
 .status{text-align:center;color:#7dffcf;font-size:13px}
 .core{height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column}
-.orb{width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#fff 2%,#61eaff 12%,#1768d8 40%,#07142d 70%);box-shadow:0 0 25px #00d9ff,0 0 70px #0077ff;animation:pulse 2s infinite}
+.orb{display:none} #three-container{width:280px;height:280px;margin:auto}
 @keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 50px #00d9ff,0 0 100px #0077ff}}
 .name{color:#65eaff;margin-top:18px;font-size:22px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
@@ -22,12 +22,13 @@ input{flex:1;min-width:0;background:#17243a;border:1px solid #287ba0;border-radi
 button{background:#00bfff;border:0;border-radius:10px;padding:12px;color:#001525}
 .start{display:block;margin:0 auto;background:#087da9;color:white}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 <header>ROHIT AI</header>
 <div class="status">● ONLINE | POWERED BY GEMINI AI</div>
 <div class="core">
-<div class="orb"></div>
+<div id="three-container"></div>
 <div class="name">ROHIT AI CORE</div>
 <p>Your Futuristic AI Assistant</p>
 <button class="start" onclick="startAI()">▶ START AI</button>
@@ -77,5 +78,42 @@ let s=new SpeechSynthesisUtterance(lastAnswer);s.lang="hi-IN";speechSynthesis.sp
 }
 document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="Enter")ask()});
 </script>
+
+<script>
+(function(){
+ const box=document.getElementById("three-container");
+ if(!box || !window.THREE) return;
+
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
+ camera.position.z=4;
+
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.setSize(280,280);
+ box.appendChild(renderer.domElement);
+
+ const geometry=new THREE.IcosahedronGeometry(1,2);
+ const material=new THREE.MeshStandardMaterial({
+  color:0x168cff,metalness:0.55,roughness:0.25
+ });
+ const sphere=new THREE.Mesh(geometry,material);
+ scene.add(sphere);
+
+ const light=new THREE.PointLight(0x52eaff,3);
+ light.position.set(2,3,4);
+ scene.add(light);
+ scene.add(new THREE.AmbientLight(0xffffff,0.7));
+
+ function animate(){
+  requestAnimationFrame(animate);
+  sphere.rotation.y+=0.006;
+  sphere.rotation.x+=0.003;
+  renderer.render(scene,camera);
+ }
+ animate();
+})();
+</script>
+
 </body>
 </html>
