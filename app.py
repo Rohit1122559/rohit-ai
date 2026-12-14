@@ -192,7 +192,7 @@ def ask():
     else:
         try:
             response = client.models.generate_content(
-                model="gemini-3.8-flash",
+                model="gemini-3.5-flash-lite",
                 contents="You are ROHIT AI. Answer in simple Hindi or English. User question: " + q
             )
             answer = response.text or "Mujhe jawab nahi mila."
