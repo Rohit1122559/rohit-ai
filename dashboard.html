@@ -10,7 +10,7 @@ body{margin:0;background:radial-gradient(circle at center,#172c55,#050812 70%);c
 header{text-align:center;padding:20px;color:#58eaff;font-size:25px;font-weight:bold}
 .status{text-align:center;color:#7dffcf;font-size:13px}
 .core{height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column}
-.orb{display:none} #three-container{width:280px;height:280px;margin:auto}
+.orb{display:none} #three-container{width:220px;height:220px;margin:auto}
 @keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 50px #00d9ff,0 0 100px #0077ff}}
 .name{color:#65eaff;margin-top:18px;font-size:22px}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
@@ -86,11 +86,11 @@ document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="E
 
  const scene=new THREE.Scene();
  const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
- camera.position.z=4;
+ camera.position.z=4.8;
 
  const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
- renderer.setSize(280,280);
+ renderer.setSize(220,220);
  box.appendChild(renderer.domElement);
 
  const geometry=new THREE.IcosahedronGeometry(1,2);
