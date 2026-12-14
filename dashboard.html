@@ -56,8 +56,9 @@ input:focus,textarea:focus{border-color:var(--cyan)}
 .nav button{padding:10px 2px;text-align:center;font-size:10px}
 .side-title{margin:14px 0 7px}
 .left .stat-card{display:none}
-.hero{min-height:330px}
-#three-container{width:245px;height:245px}
+.hero{min-height:520px;gap:5px}
+.virtual-girl{width:145px;height:175px}
+#three-container{width:210px;height:210px}
 .hero h1{font-size:21px;letter-spacing:3px}
 .messages{height:155px;font-size:13px}
 .controls{gap:5px}
@@ -81,6 +82,80 @@ body.ai-speaking #three-container canvas {
 @keyframes rohitCorePulse {
  0%,100% { transform: scale(1); }
  50% { transform: scale(1.055); }
+}
+
+
+/* ROHIT AI VIRTUAL GIRL */
+.hero {
+  isolation: isolate;
+}
+
+.virtual-girl {
+  width: 170px;
+  height: 200px;
+  position: relative;
+  margin: 0 auto 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  filter: drop-shadow(0 0 22px #00bfff99);
+  animation: girlFloat 3s ease-in-out infinite;
+  z-index: 2;
+  flex-shrink: 0;
+}
+
+.virtual-girl .hair {
+  position: absolute;
+  width: 100px;
+  height: 125px;
+  top: 17px;
+  border-radius: 48% 48% 40% 40%;
+  background: linear-gradient(120deg,#07152f,#1766a9,#061126);
+  box-shadow: 0 0 20px #00bfff55;
+}
+
+.virtual-girl .face {
+  position: absolute;
+  width: 76px;
+  height: 91px;
+  top: 34px;
+  border-radius: 45% 45% 48% 48%;
+  background: linear-gradient(135deg,#ffe0d0,#d99b91);
+  box-shadow: inset -8px -5px 12px #a85d6570;
+}
+
+.virtual-girl .eyes {
+  position: absolute;
+  top: 70px;
+  width: 48px;
+  height: 8px;
+  border-left: 5px solid #123b62;
+  border-right: 5px solid #123b62;
+  border-radius: 50%;
+}
+
+.virtual-girl .body {
+  position: absolute;
+  bottom: 0;
+  width: 130px;
+  height: 65px;
+  border-radius: 65px 65px 12px 12px;
+  background: linear-gradient(120deg,#071b3b,#087fbd,#07152e);
+  border: 1px solid #36d8ff;
+  box-shadow: 0 0 22px #00aaff66;
+}
+
+.virtual-girl .neck {
+  position: absolute;
+  top: 111px;
+  width: 25px;
+  height: 25px;
+  background: #d99b91;
+}
+
+@keyframes girlFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
 }
 
 </style>
@@ -112,6 +187,13 @@ body.ai-speaking #three-container canvas {
   </div>
 
   <section class="hero">
+    <div class="virtual-girl" aria-label="ROHIT AI virtual assistant">
+      <div class="hair"></div>
+      <div class="body"></div>
+      <div class="neck"></div>
+      <div class="face"></div>
+      <div class="eyes"></div>
+    </div>
     <div id="three-container"></div>
     <h1>ROHIT AI CORE</h1>
     <p>YOUR PERSONAL FUTURISTIC AI ASSISTANT</p>

@@ -5,17 +5,43 @@
 
 
 
-from flask import Flask, request, jsonify, render_template_string
+from flask import Flask, request, jsonify, render_template_string, session
 from datetime import datetime
 import json
 import ast
 import operator
 import re
 import os
+import uuid
 from google import genai
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("FLASK_SECRET_KEY", "local-development-secret-change-me")
 client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+
+def load_memory(session_id):
+    try:
+        with open("memory.json", "r") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            return []
+        return data.get(session_id, [])
+    except:
+        return []
+
+def save_memory(session_id, history):
+    try:
+        with open("memory.json", "r") as f:
+            data = json.load(f)
+        if not isinstance(data, dict):
+            data = {}
+    except:
+        data = {}
+
+    data[session_id] = history[-10:]
+
+    with open("memory.json", "w") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
 
 def get_name():
     try:
@@ -191,11 +217,26 @@ def ask():
 
     else:
         try:
+            if "session_id" not in session:
+                session["session_id"] = str(uuid.uuid4())
+
+            session_id = session["session_id"]
+            history = load_memory(session_id)
+            history.append({"role": "user", "text": q})
+
+            conversation = "\n".join(
+                item["role"] + ": " + item["text"]
+                for item in history
+            )
+
             response = client.models.generate_content(
                 model="gemini-3.5-flash-lite",
-                contents="You are ROHIT AI. Answer in simple Hindi or English. User question: " + q
+                contents="You are ROHIT AI. Answer in simple Hindi or English. Use this conversation context:\n" + conversation
             )
             answer = response.text or "Mujhe jawab nahi mila."
+
+            history.append({"role": "assistant", "text": answer})
+            save_memory(session_id, history)
         except Exception as e:
             app.logger.exception("Gemini request failed")
             answer = "Gemini Error: " + str(e)
