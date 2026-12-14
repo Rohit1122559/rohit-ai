@@ -183,7 +183,7 @@ def ask():
             answer = "Answer: " + str(result)
         except:
             answer = "Calculation sahi format mein likho, jaise 25+10."
-    elif any(w in low for w in ["hello", "hi", "नमस्ते", "नमस्कार"]):
+    elif re.search(r"\b(?:hello|hi)\b", low) or "नमस्ते" in q or "नमस्कार" in q:
         answer = "Namaste! Main ROHIT AI hoon. Aapki kya madad kar sakta hoon?"
 
     elif "help" in low or "मदद" in q:
