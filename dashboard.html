@@ -1,191 +1,266 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ROHIT AI</title>
+<meta name="theme-color" content="#050914">
+<title>ROHIT AI | Personal AI System</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#050914;color:#eaf7ff;font-family:Arial,sans-serif}
-button{cursor:pointer}
-.app{min-height:100vh;display:grid;grid-template-columns:190px 1fr 220px;gap:15px;padding:15px}
-.panel{background:#0b1728;border:1px solid #183b59;border-radius:18px;padding:16px}
-.brand{font-size:23px;font-weight:bold;color:#52dfff;margin-bottom:5px}
-.small{font-size:11px;color:#83a8c1;letter-spacing:1px}
-.nav{margin-top:35px;display:grid;gap:12px}
-.nav button,.tool{background:#10243a;color:#bceaff;border:1px solid #214867;border-radius:12px;padding:14px;text-align:left}
-.nav button:focus,.nav button:hover{background:#123c58}
-.center{text-align:center;min-width:0}
-.top{display:flex;justify-content:space-between;align-items:center;padding:12px}
-.status{color:#70ffc5;font-size:12px}
-.core{min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#three-container{width:280px;height:280px;max-width:100%}
+:root{--bg:#050914;--panel:#0b1728;--line:#193b58;--cyan:#51dcff;--muted:#83a8c1}
+body{margin:0;background:radial-gradient(ellipse at 50% 20%,#102b48 0%,#050914 65%);color:#eaf7ff;font-family:Arial,sans-serif;min-height:100vh}
+button{cursor:pointer;font:inherit}
+.app{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr) 250px;gap:14px;padding:14px;max-width:1700px;margin:auto}
+.panel{background:linear-gradient(145deg,rgba(13,30,51,.96),rgba(6,17,32,.96));border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 12px 40px #0005;min-width:0}
+.brand{font-size:25px;font-weight:800;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 18px #00cfff66}
+.small{font-size:10px;letter-spacing:1.5px;color:var(--muted)}
+.nav{display:grid;gap:9px;margin-top:30px}
+.nav button,.tool{background:#10243a;color:#c8edff;border:1px solid #214867;border-radius:12px;padding:13px;text-align:left;transition:.2s}
+.nav button:hover,.nav button.active,.tool:hover{background:#123d59;border-color:var(--cyan);box-shadow:0 0 15px #00cfff22}
+.side-title{font-size:11px;color:#7198b5;letter-spacing:2px;margin:30px 0 12px}
+.status{color:#70ffc5;font-size:11px}
+.dot{display:inline-block;width:7px;height:7px;background:#70ffc5;border-radius:50%;box-shadow:0 0 10px #70ffc5;margin-right:6px}
+.stat-card{background:#0a1c30;border:1px solid #1a3b56;padding:12px;border-radius:12px;margin-top:10px}
+.stat-card strong{display:block;color:var(--cyan);font-size:18px;margin-top:5px}
+.center{display:flex;flex-direction:column;text-align:center;min-height:calc(100vh - 28px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:5px 2px 15px;border-bottom:1px solid #19334c}
+.top strong{letter-spacing:1.5px;font-size:13px}
+.pill{font-size:10px;color:#70ffc5;border:1px solid #28634f;padding:7px 10px;border-radius:30px;white-space:nowrap}
+.hero{flex:1;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:#008dff12;filter:blur(50px)}
+#three-container{width:300px;height:300px;max-width:100%;position:relative;z-index:1}
 #three-container canvas{width:100%;height:100%;display:block}
-.core h2{color:#58dcff;letter-spacing:4px;margin:10px}
-.core p{color:#829bb5;font-size:13px}
-.start{background:#087da9;color:white;border:0;border-radius:25px;padding:13px 28px;margin:10px}
-.messages{height:180px;overflow:auto;background:#091525;border:1px solid #193b58;border-radius:15px;padding:14px;text-align:left;white-space:pre-wrap;line-height:1.5}
+.hero h1{font-size:25px;letter-spacing:5px;color:var(--cyan);margin:4px 0;text-shadow:0 0 20px #00cfff55}
+.hero p{color:#88a9c2;font-size:12px;letter-spacing:1px}
+.start{background:linear-gradient(110deg,#087da9,#0755a0);color:white;border:1px solid #3acfff;border-radius:30px;padding:12px 28px;margin-top:10px;box-shadow:0 0 22px #008cff33}
+.section-label{text-align:left;color:#7198b5;font-size:10px;letter-spacing:2px;margin:10px 0}
+.messages{height:155px;overflow:auto;background:#071321;border:1px solid #193b58;border-radius:15px;padding:14px;text-align:left;white-space:pre-wrap;line-height:1.6;color:#d9efff;font-size:14px}
 .controls{display:flex;gap:8px;margin-top:10px}
-input{min-width:0;flex:1;background:#101f33;color:white;border:1px solid #245171;border-radius:12px;padding:14px}
-.controls button{background:#087da9;color:white;border:0;border-radius:12px;padding:12px 15px}
-.right h3{color:#5bdfff;font-size:15px}
-.tool{display:block;width:100%;margin:10px 0;text-align:center}
-.note{width:100%;height:130px;background:#101f33;color:white;border:1px solid #245171;border-radius:10px;padding:10px;resize:vertical}
-@media(max-width:800px){
-.app{grid-template-columns:1fr;padding:9px}
-.left{order:1}.center{order:2}.right{order:3}
-.nav{grid-template-columns:repeat(4,1fr);margin-top:15px;gap:6px}
-.nav button{padding:10px 4px;text-align:center;font-size:11px}
-.core{min-height:320px}
-#three-container{width:240px;height:240px}
-.messages{height:160px}
+input{min-width:0;flex:1;background:#101f33;color:white;border:1px solid #245171;border-radius:13px;padding:14px;outline:none}
+input:focus,textarea:focus{border-color:var(--cyan)}
+.controls button{background:#087da9;color:white;border:0;border-radius:12px;padding:10px 16px}
+.controls button:hover{background:#079dcc}
+.right h3{color:var(--cyan);font-size:12px;letter-spacing:1.5px;margin:7px 0 15px}
+.tool{display:block;width:100%;margin:9px 0;text-align:center;font-size:12px}
+.note{width:100%;height:145px;background:#101f33;color:white;border:1px solid #245171;border-radius:12px;padding:12px;resize:vertical;font:inherit;font-size:13px}
+.activity{font-size:12px;color:#9bb8ce;line-height:1.8}
+.footer{text-align:center;color:#58768f;font-size:10px;padding-top:12px}
+@media(max-width:950px){.app{grid-template-columns:180px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right h3{margin-top:5px}}
+@media(max-width:650px){
+.app{display:flex;flex-direction:column;padding:8px;gap:9px}
+.panel{padding:13px;border-radius:16px}
+.left{order:1}.center{order:2;min-height:700px}.right{order:3;display:block}
+.brand{font-size:21px}
+.nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:15px}
+.nav button{padding:10px 2px;text-align:center;font-size:10px}
+.side-title{margin:14px 0 7px}
+.left .stat-card{display:none}
+.hero{min-height:330px}
+#three-container{width:245px;height:245px}
+.hero h1{font-size:21px;letter-spacing:3px}
+.messages{height:155px;font-size:13px}
+.controls{gap:5px}
+.controls button{padding:10px 12px}
+.top strong{font-size:11px}
+.pill{font-size:9px;padding:6px}
 }
 </style>
 </head>
 <body>
 <div class="app">
+
 <aside class="panel left">
-<div class="brand">ROHIT AI</div>
-<div class="small">PERSONAL AI SYSTEM</div>
-<div class="nav">
-<button onclick="showPanel('Memory')">🧠 Memory</button>
-<button onclick="showPanel('Skills')">⚡ Skills</button>
-<button onclick="showPanel('Character')">🎭 Character</button>
-<button onclick="showPanel('Settings')">⚙️ Settings</button>
-</div>
-<p class="small" style="margin-top:30px">CORE STATUS</p>
-<div class="status">● SYSTEM ONLINE</div>
+  <div class="brand">ROHIT AI</div>
+  <div class="small">PERSONAL AI SYSTEM</div>
+  <div class="side-title">NAVIGATION</div>
+  <div class="nav">
+    <button class="active" onclick="showPanel('Home',this)">⌂ Home</button>
+    <button onclick="showPanel('Memory',this)">🧠 Memory</button>
+    <button onclick="showPanel('Skills',this)">⚡ Skills</button>
+    <button onclick="showPanel('Character',this)">🎭 Character</button>
+    <button onclick="showPanel('Settings',this)">⚙️ Settings</button>
+  </div>
+  <div class="side-title">SYSTEM STATUS</div>
+  <div class="status"><span class="dot"></span>SYSTEM ONLINE</div>
+  <div class="stat-card"><span class="small">AI ENGINE</span><strong>GEMINI</strong></div>
+  <div class="stat-card"><span class="small">INTERFACE</span><strong>ROHIT CORE</strong></div>
 </aside>
 
 <main class="panel center">
-<div class="top">
-<strong>AI CONTROL CENTER</strong>
-<span class="status">● POWERED BY GEMINI</span>
-</div>
-<div class="core">
-<div id="three-container"></div>
-<h2>ROHIT AI CORE</h2>
-<p>Your Futuristic AI Assistant</p>
-<button class="start" onclick="startAI()">▶ START AI</button>
-</div>
-<div id="messages" class="messages">Namaste! Main ROHIT AI hoon. Aapki kya madad kar sakta hoon?</div>
-<div class="controls">
-<input id="question" placeholder="Message ROHIT AI...">
-<button onclick="listen()" title="Speak">🎤</button>
-<button onclick="ask()" title="Send">➤</button>
-<button onclick="speak()" title="Listen">🔊</button>
-</div>
+  <div class="top">
+    <strong>AI CONTROL CENTER</strong>
+    <span class="pill">● POWERED BY GEMINI</span>
+  </div>
+
+  <section class="hero">
+    <div id="three-container"></div>
+    <h1>ROHIT AI CORE</h1>
+    <p>YOUR PERSONAL FUTURISTIC AI ASSISTANT</p>
+    <button class="start" onclick="startAI()">▶ START AI</button>
+  </section>
+
+  <div class="section-label">CONVERSATION</div>
+  <div id="messages" class="messages">Namaste! Main ROHIT AI hoon. Aapki kya madad kar sakta hoon?</div>
+  <div class="controls">
+    <input id="question" placeholder="Ask anything to ROHIT AI...">
+    <button onclick="listen()" title="Speak">🎤</button>
+    <button onclick="ask()" title="Send">➤</button>
+    <button onclick="speak()" title="Listen">🔊</button>
+  </div>
+  <div class="footer">ROHIT AI CORE • PERSONAL INTELLIGENCE SYSTEM</div>
 </main>
 
 <aside class="panel right">
-<h3>◉ VOICE CONTROL</h3>
-<button class="tool" onclick="listen()">🎤 Start Listening</button>
-<button class="tool" onclick="speak()">🔊 Read Last Answer</button>
-<h3>📝 QUICK NOTES</h3>
-<textarea class="note" id="notes" placeholder="Write your notes here..."></textarea>
-<button class="tool" onclick="saveNote()">Save Note</button>
-<p class="small" id="noteStatus">Notes stay in this page session.</p>
+  <h3>◉ VOICE CONTROL</h3>
+  <button class="tool" onclick="listen()">🎤 START LISTENING</button>
+  <button class="tool" onclick="speak()">🔊 READ LAST ANSWER</button>
+  <h3 style="margin-top:28px">📝 QUICK NOTES</h3>
+  <textarea class="note" id="notes" placeholder="Write your notes here..."></textarea>
+  <button class="tool" onclick="saveNote()">💾 SAVE NOTE</button>
+  <p class="small" id="noteStatus">Notes are saved on this device.</p>
+  <h3 style="margin-top:28px">◈ ACTIVITY</h3>
+  <div class="activity" id="activity">System initialized.<br>Gemini connection ready.<br>Waiting for your command.</div>
 </aside>
 </div>
 
 <script>
 let lastAnswer="";
-async function ask(){
-const input=document.getElementById("question");
-const q=input.value.trim();
-if(!q)return;
-const box=document.getElementById("messages");
-box.innerText="You: "+q+"\n\nROHIT AI: Thinking...";
-input.value="";
-try{
-const r=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
-const d=await r.json();
-lastAnswer=d.answer||"No answer received";
-box.innerText="You: "+q+"\n\nROHIT AI: "+lastAnswer;
-}catch(e){box.innerText="Connection error. Please try again."}
+function activity(text){
+ document.getElementById("activity").innerText=text;
 }
-function startAI(){document.getElementById("question").focus()}
+async function ask(){
+ const input=document.getElementById("question");
+ const q=input.value.trim();
+ if(!q)return;
+ const box=document.getElementById("messages");
+ box.innerText="You: "+q+"\n\nROHIT AI: Thinking...";
+ input.value="";
+ activity("Processing your request...");
+ try{
+  const r=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
+  if(!r.ok)throw new Error("Server response: "+r.status);
+  const d=await r.json();
+  lastAnswer=d.answer||"No answer received";
+  box.innerText="You: "+q+"\n\nROHIT AI: "+lastAnswer;
+  activity("Response received successfully.");
+ }catch(e){
+  box.innerText="Connection error. Please try again.";
+  activity("Connection error. Check your internet or server.");
+ }
+}
+function startAI(){
+ document.getElementById("question").focus();
+ activity("ROHIT AI is ready. Ask your question.");
+}
 function listen(){
-const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!Speech){alert("Voice recognition not supported in this browser");return}
-const rec=new Speech();
-rec.lang="hi-IN";
-rec.onresult=e=>{document.getElementById("question").value=e.results[0][0].transcript;ask()};
-rec.start();
+ const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Speech){alert("Voice recognition is not supported in this browser.");return}
+ const rec=new Speech();
+ rec.lang="hi-IN";
+ rec.onresult=e=>{
+  document.getElementById("question").value=e.results[0][0].transcript;
+  ask();
+ };
+ rec.onerror=()=>activity("Voice recognition error.");
+ rec.start();
+ activity("Listening...");
 }
 function speak(){
-if(!lastAnswer)return;
-const s=new SpeechSynthesisUtterance(lastAnswer);
-s.lang="hi-IN";
-speechSynthesis.speak(s);
+ if(!lastAnswer)return;
+ const s=new SpeechSynthesisUtterance(lastAnswer);
+ s.lang="hi-IN";
+ speechSynthesis.cancel();
+ speechSynthesis.speak(s);
 }
-function showPanel(name){
-document.getElementById("messages").innerText=name+" section selected.\nAsk ROHIT AI anything below.";
+function showPanel(name,button){
+ document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ const messages={
+  Home:"Welcome to ROHIT AI. Main aapki kya madad kar sakta hoon?",
+  Memory:"Conversation memory is being developed. Your private session history is handled by the server.",
+  Skills:"Available skills: AI chat, calculations, date, time and voice interaction.",
+  Character:"I am ROHIT AI. I can communicate in simple Hindi and English.",
+  Settings:"ROHIT AI settings. Voice language: Hindi. AI engine: Gemini."
+ };
+ document.getElementById("messages").innerText=messages[name]||name;
 }
 function saveNote(){
-document.getElementById("noteStatus").innerText="Note saved for this page session.";
+ const note=document.getElementById("notes").value;
+ try{
+  localStorage.setItem("rohit_ai_notes",note);
+  document.getElementById("noteStatus").innerText="Note saved on this device.";
+ }catch(e){
+  document.getElementById("noteStatus").innerText="Could not save note.";
+ }
 }
+try{
+ document.getElementById("notes").value=localStorage.getItem("rohit_ai_notes")||"";
+}catch(e){}
 document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="Enter")ask()});
-</script>
 
-<script>
 (function(){
-const box=document.getElementById("three-container");
-if(!box||!window.THREE)return;
-const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
-camera.position.z=5.5;
-const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-renderer.setSize(280,280);
-box.appendChild(renderer.domElement);
+ const box=document.getElementById("three-container");
+ if(!box||!window.THREE)return;
+ const scene=new THREE.Scene();
+ const camera=new THREE.PerspectiveCamera(45,1,.1,100);
+ camera.position.z=5.5;
+ const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ box.appendChild(renderer.domElement);
 
-const geometry=new THREE.IcosahedronGeometry(1,2);
-const material=new THREE.MeshStandardMaterial({color:0x168cff,metalness:0.55,roughness:0.25});
-const sphere=new THREE.Mesh(geometry,material);
-scene.add(sphere);
+ const sphere=new THREE.Mesh(
+  new THREE.IcosahedronGeometry(1,3),
+  new THREE.MeshStandardMaterial({color:0x168cff,metalness:.65,roughness:.22,emissive:0x032d65,emissiveIntensity:.6})
+ );
+ scene.add(sphere);
 
-const ring=new THREE.Mesh(
-new THREE.TorusGeometry(1.4,0.012,8,100),
-new THREE.MeshBasicMaterial({color:0x00dfff,transparent:true,opacity:0.65})
-);
-ring.rotation.x=0.45;
-ring.rotation.y=0.45;
-scene.add(ring);
+ const glow=new THREE.Mesh(
+  new THREE.SphereGeometry(1.13,32,32),
+  new THREE.MeshBasicMaterial({color:0x00cfff,transparent:true,opacity:.08,side:THREE.BackSide})
+ );
+ scene.add(glow);
 
-const particleGeometry=new THREE.BufferGeometry();
-const particlePositions=[];
-for(let i=0;i<180;i++){
-particlePositions.push((Math.random()-0.5)*5,(Math.random()-0.5)*5,(Math.random()-0.5)*3);
-}
-particleGeometry.setAttribute("position",new THREE.Float32BufferAttribute(particlePositions,3));
-const particles=new THREE.Points(particleGeometry,new THREE.PointsMaterial({color:0x55eeff,size:0.035}));
-scene.add(particles);
+ const ring=new THREE.Mesh(
+  new THREE.TorusGeometry(1.43,.012,8,120),
+  new THREE.MeshBasicMaterial({color:0x00dfff,transparent:true,opacity:.7})
+ );
+ ring.rotation.x=.55;
+ ring.rotation.y=.35;
+ scene.add(ring);
 
-const light=new THREE.PointLight(0x52eaff,3);
-light.position.set(2,3,4);
-scene.add(light);
-scene.add(new THREE.AmbientLight(0xffffff,0.7));
+ const positions=[];
+ for(let i=0;i<220;i++){
+  positions.push((Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*3);
+ }
+ const pg=new THREE.BufferGeometry();
+ pg.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+ const particles=new THREE.Points(pg,new THREE.PointsMaterial({color:0x55eeff,size:.025}));
+ scene.add(particles);
 
-function animate(){
-requestAnimationFrame(animate);
-sphere.rotation.y+=0.006;
-sphere.rotation.x+=0.003;
-ring.rotation.z+=0.003;
-particles.rotation.y+=0.0015;
-renderer.render(scene,camera);
-}
-animate();
-window.addEventListener("resize",()=>{
-const w=box.clientWidth;
-const h=box.clientHeight;
-renderer.setSize(w,h);
-camera.aspect=w/h;
-camera.updateProjectionMatrix();
-});
+ const light=new THREE.PointLight(0x52eaff,3);
+ light.position.set(2,3,4);
+ scene.add(light);
+ scene.add(new THREE.AmbientLight(0xffffff,.8));
+
+ function resize(){
+  const w=Math.max(box.clientWidth,1),h=Math.max(box.clientHeight,1);
+  renderer.setSize(w,h);
+  camera.aspect=w/h;
+  camera.updateProjectionMatrix();
+ }
+ resize();
+ window.addEventListener("resize",resize);
+
+ function animate(){
+  requestAnimationFrame(animate);
+  sphere.rotation.y+=.004;
+  sphere.rotation.x+=.002;
+  ring.rotation.z+=.002;
+  particles.rotation.y+=.0008;
+  renderer.render(scene,camera);
+ }
+ animate();
 })();
 </script>
 </body>
