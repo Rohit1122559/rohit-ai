@@ -149,8 +149,8 @@ function speakAnswer() {
 
 @app.route("/")
 def home():
-    return render_template_string(HTML)
-
+    with open("dashboard.html", "r", encoding="utf-8") as f:
+        return f.read()
 @app.route("/ask", methods=["POST"])
 def ask():
     q = request.json.get("question", "").strip()
