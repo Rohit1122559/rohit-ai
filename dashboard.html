@@ -1,154 +1,192 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ROHIT AI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at center,#172c55,#050812 70%);color:white;font-family:Arial}
-header{text-align:center;padding:20px;color:#58eaff;font-size:25px;font-weight:bold}
-.status{text-align:center;color:#7dffcf;font-size:13px}
-.core{height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column}
-.orb{display:none} #three-container{width:220px;height:220px;margin:auto}
-@keyframes pulse{50%{transform:scale(1.08);box-shadow:0 0 50px #00d9ff,0 0 100px #0077ff}}
-.name{color:#65eaff;margin-top:18px;font-size:22px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:15px}
-.card{background:#14223b;border:1px solid #24618b;padding:22px 10px;text-align:center;border-radius:15px;color:#8cecff}
-.chat{padding:15px}
-#messages{height:130px;overflow:auto;background:#101c30;border-radius:12px;padding:12px;margin-bottom:10px;white-space:pre-wrap}
-.controls{display:flex;gap:7px}
-input{flex:1;min-width:0;background:#17243a;border:1px solid #287ba0;border-radius:10px;color:white;padding:12px}
-button{background:#00bfff;border:0;border-radius:10px;padding:12px;color:#001525}
-.start{display:block;margin:0 auto;background:#087da9;color:white}
+body{margin:0;background:#050914;color:#eaf7ff;font-family:Arial,sans-serif}
+button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:190px 1fr 220px;gap:15px;padding:15px}
+.panel{background:#0b1728;border:1px solid #183b59;border-radius:18px;padding:16px}
+.brand{font-size:23px;font-weight:bold;color:#52dfff;margin-bottom:5px}
+.small{font-size:11px;color:#83a8c1;letter-spacing:1px}
+.nav{margin-top:35px;display:grid;gap:12px}
+.nav button,.tool{background:#10243a;color:#bceaff;border:1px solid #214867;border-radius:12px;padding:14px;text-align:left}
+.nav button:focus,.nav button:hover{background:#123c58}
+.center{text-align:center;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px}
+.status{color:#70ffc5;font-size:12px}
+.core{min-height:390px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#three-container{width:280px;height:280px;max-width:100%}
+#three-container canvas{width:100%;height:100%;display:block}
+.core h2{color:#58dcff;letter-spacing:4px;margin:10px}
+.core p{color:#829bb5;font-size:13px}
+.start{background:#087da9;color:white;border:0;border-radius:25px;padding:13px 28px;margin:10px}
+.messages{height:180px;overflow:auto;background:#091525;border:1px solid #193b58;border-radius:15px;padding:14px;text-align:left;white-space:pre-wrap;line-height:1.5}
+.controls{display:flex;gap:8px;margin-top:10px}
+input{min-width:0;flex:1;background:#101f33;color:white;border:1px solid #245171;border-radius:12px;padding:14px}
+.controls button{background:#087da9;color:white;border:0;border-radius:12px;padding:12px 15px}
+.right h3{color:#5bdfff;font-size:15px}
+.tool{display:block;width:100%;margin:10px 0;text-align:center}
+.note{width:100%;height:130px;background:#101f33;color:white;border:1px solid #245171;border-radius:10px;padding:10px;resize:vertical}
+@media(max-width:800px){
+.app{grid-template-columns:1fr;padding:9px}
+.left{order:1}.center{order:2}.right{order:3}
+.nav{grid-template-columns:repeat(4,1fr);margin-top:15px;gap:6px}
+.nav button{padding:10px 4px;text-align:center;font-size:11px}
+.core{min-height:320px}
+#three-container{width:240px;height:240px}
+.messages{height:160px}
+}
 </style>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
-<header>ROHIT AI</header>
-<div class="status">● ONLINE | POWERED BY GEMINI AI</div>
+<div class="app">
+<aside class="panel left">
+<div class="brand">ROHIT AI</div>
+<div class="small">PERSONAL AI SYSTEM</div>
+<div class="nav">
+<button onclick="showPanel('Memory')">🧠 Memory</button>
+<button onclick="showPanel('Skills')">⚡ Skills</button>
+<button onclick="showPanel('Character')">🎭 Character</button>
+<button onclick="showPanel('Settings')">⚙️ Settings</button>
+</div>
+<p class="small" style="margin-top:30px">CORE STATUS</p>
+<div class="status">● SYSTEM ONLINE</div>
+</aside>
+
+<main class="panel center">
+<div class="top">
+<strong>AI CONTROL CENTER</strong>
+<span class="status">● POWERED BY GEMINI</span>
+</div>
 <div class="core">
 <div id="three-container"></div>
-<div class="name">ROHIT AI CORE</div>
+<h2>ROHIT AI CORE</h2>
 <p>Your Futuristic AI Assistant</p>
 <button class="start" onclick="startAI()">▶ START AI</button>
 </div>
-<div class="cards">
-<div class="card">🧠<br>MEMORY</div>
-<div class="card">⚡<br>SKILLS</div>
-<div class="card">🎭<br>CHARACTER</div>
-<div class="card">⚙️<br>SETTINGS</div>
-</div>
-<div class="chat">
-<div id="messages">Namaste! Main ROHIT AI hoon. Aapki kya madad kar sakta hoon?</div>
+<div id="messages" class="messages">Namaste! Main ROHIT AI hoon. Aapki kya madad kar sakta hoon?</div>
 <div class="controls">
 <input id="question" placeholder="Message ROHIT AI...">
-<button onclick="listen()">🎤</button>
-<button onclick="ask()">➤</button>
-<button onclick="speak()">🔊</button>
+<button onclick="listen()" title="Speak">🎤</button>
+<button onclick="ask()" title="Send">➤</button>
+<button onclick="speak()" title="Listen">🔊</button>
 </div>
+</main>
+
+<aside class="panel right">
+<h3>◉ VOICE CONTROL</h3>
+<button class="tool" onclick="listen()">🎤 Start Listening</button>
+<button class="tool" onclick="speak()">🔊 Read Last Answer</button>
+<h3>📝 QUICK NOTES</h3>
+<textarea class="note" id="notes" placeholder="Write your notes here..."></textarea>
+<button class="tool" onclick="saveNote()">Save Note</button>
+<p class="small" id="noteStatus">Notes stay in this page session.</p>
+</aside>
 </div>
+
 <script>
 let lastAnswer="";
 async function ask(){
-let input=document.getElementById("question");
-let q=input.value.trim();
+const input=document.getElementById("question");
+const q=input.value.trim();
 if(!q)return;
-let box=document.getElementById("messages");
+const box=document.getElementById("messages");
 box.innerText="You: "+q+"\n\nROHIT AI: Thinking...";
 input.value="";
 try{
-let r=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
-let d=await r.json();
+const r=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
+const d=await r.json();
 lastAnswer=d.answer||"No answer received";
 box.innerText="You: "+q+"\n\nROHIT AI: "+lastAnswer;
 }catch(e){box.innerText="Connection error. Please try again."}
 }
 function startAI(){document.getElementById("question").focus()}
 function listen(){
-let Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(!Speech){alert("Voice recognition not supported");return}
-let rec=new Speech();rec.lang="hi-IN";
+const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!Speech){alert("Voice recognition not supported in this browser");return}
+const rec=new Speech();
+rec.lang="hi-IN";
 rec.onresult=e=>{document.getElementById("question").value=e.results[0][0].transcript;ask()};
 rec.start();
 }
 function speak(){
 if(!lastAnswer)return;
-let s=new SpeechSynthesisUtterance(lastAnswer);s.lang="hi-IN";speechSynthesis.speak(s);
+const s=new SpeechSynthesisUtterance(lastAnswer);
+s.lang="hi-IN";
+speechSynthesis.speak(s);
+}
+function showPanel(name){
+document.getElementById("messages").innerText=name+" section selected.\nAsk ROHIT AI anything below.";
+}
+function saveNote(){
+document.getElementById("noteStatus").innerText="Note saved for this page session.";
 }
 document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="Enter")ask()});
 </script>
 
 <script>
 (function(){
- const box=document.getElementById("three-container");
- if(!box || !window.THREE) return;
+const box=document.getElementById("three-container");
+if(!box||!window.THREE)return;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
+camera.position.z=5.5;
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.setSize(280,280);
+box.appendChild(renderer.domElement);
 
- const scene=new THREE.Scene();
- const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
- camera.position.z=5.5;
+const geometry=new THREE.IcosahedronGeometry(1,2);
+const material=new THREE.MeshStandardMaterial({color:0x168cff,metalness:0.55,roughness:0.25});
+const sphere=new THREE.Mesh(geometry,material);
+scene.add(sphere);
 
- const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
- renderer.setSize(220,220);
- box.appendChild(renderer.domElement);
-
- const geometry=new THREE.IcosahedronGeometry(1,2);
- const material=new THREE.MeshStandardMaterial({
-  color:0x168cff,metalness:0.55,roughness:0.25
- });
- const sphere=new THREE.Mesh(geometry,material);
- sphere.renderOrder=1;
- scene.add(sphere);
-
-// Neon energy rings
-const rings = [];
-const ring = new THREE.Mesh(
- new THREE.TorusGeometry(1.55,0.018,12,120),
- new THREE.MeshBasicMaterial({color:0x00dfff})
+const ring=new THREE.Mesh(
+new THREE.TorusGeometry(1.4,0.012,8,100),
+new THREE.MeshBasicMaterial({color:0x00dfff,transparent:true,opacity:0.65})
 );
-ring.rotation.x = 0.35;
-ring.rotation.y = 0.35;
-ring.renderOrder = 0;
+ring.rotation.x=0.45;
+ring.rotation.y=0.45;
 scene.add(ring);
-rings.push(ring);
 
-// Moving particles
-const particleGeometry = new THREE.BufferGeometry();
-const particlePositions = [];
+const particleGeometry=new THREE.BufferGeometry();
+const particlePositions=[];
 for(let i=0;i<180;i++){
- particlePositions.push(
-  (Math.random()-0.5)*3.8,
-  (Math.random()-0.5)*3.8,
-  (Math.random()-0.5)*3.8
- );
+particlePositions.push((Math.random()-0.5)*5,(Math.random()-0.5)*5,(Math.random()-0.5)*3);
 }
-particleGeometry.setAttribute(
- 'position',
- new THREE.Float32BufferAttribute(particlePositions,3)
-);
-const particles = new THREE.Points(
- particleGeometry,
- new THREE.PointsMaterial({color:0x55eeff,size:0.035})
-);
+particleGeometry.setAttribute("position",new THREE.Float32BufferAttribute(particlePositions,3));
+const particles=new THREE.Points(particleGeometry,new THREE.PointsMaterial({color:0x55eeff,size:0.035}));
 scene.add(particles);
 
- const light=new THREE.PointLight(0x52eaff,3);
- light.position.set(2,3,4);
- scene.add(light);
- scene.add(new THREE.AmbientLight(0xffffff,0.7));
+const light=new THREE.PointLight(0x52eaff,3);
+light.position.set(2,3,4);
+scene.add(light);
+scene.add(new THREE.AmbientLight(0xffffff,0.7));
 
- function animate(){
-  requestAnimationFrame(animate);
-  sphere.rotation.y+=0.006;
-  sphere.rotation.x+=0.003;
-    rings.forEach((r,i)=>{r.rotation.z+=0.004+i*0.002;});
-    particles.rotation.y+=0.0015;
-  renderer.render(scene,camera);
- }
- animate();
+function animate(){
+requestAnimationFrame(animate);
+sphere.rotation.y+=0.006;
+sphere.rotation.x+=0.003;
+ring.rotation.z+=0.003;
+particles.rotation.y+=0.0015;
+renderer.render(scene,camera);
+}
+animate();
+window.addEventListener("resize",()=>{
+const w=box.clientWidth;
+const h=box.clientHeight;
+renderer.setSize(w,h);
+camera.aspect=w/h;
+camera.updateProjectionMatrix();
+});
 })();
 </script>
-
 </body>
 </html>
