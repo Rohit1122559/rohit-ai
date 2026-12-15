@@ -114,6 +114,62 @@ body.ai-speaking #three-container canvas {
 }
 
 
+
+/* HYBRID HOME EXPERIENCE */
+.daily-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin:18px 0 8px;
+  text-align:left;
+}
+.daily-card {
+  background:linear-gradient(135deg,#102b45,#09182b);
+  border:1px solid #245171;
+  border-radius:16px;
+  padding:15px;
+  min-width:0;
+  transition:transform .2s,border-color .2s;
+}
+.daily-card:hover {
+  transform:translateY(-3px);
+  border-color:#51dcff;
+}
+.daily-card span {
+  color:#51dcff;
+  font-size:10px;
+  letter-spacing:1.2px;
+  font-weight:bold;
+}
+.daily-card h3 {
+  color:#eaf7ff;
+  font-size:15px;
+  margin:10px 0 6px;
+}
+.daily-card p {
+  color:#91aec5;
+  font-size:12px;
+  line-height:1.5;
+  margin:0;
+}
+.remote-card {
+  background:linear-gradient(135deg,#102b45,#10213b);
+}
+@media(max-width:650px) {
+  .daily-grid {
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+    margin:12px 0;
+  }
+  .daily-card {
+    padding:11px;
+    border-radius:13px;
+  }
+  .daily-card h3 {font-size:13px}
+  .daily-card p {font-size:11px}
+  .nav {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
 </style>
 </head>
 <body>
@@ -128,6 +184,8 @@ body.ai-speaking #three-container canvas {
     <button onclick="showPanel('Memory',this)">🧠 Memory</button>
     <button onclick="showPanel('Skills',this)">⚡ Skills</button>
     <button onclick="showPanel('Character',this)">🎭 Character</button>
+    <button onclick="showPanel('Your World',this)">🌌 Your World</button>
+    <button onclick="showPanel('Voice Chat',this)">🎧 Voice Chat</button>
     <button onclick="showPanel('Settings',this)">⚙️ Settings</button>
   </div>
   <div class="side-title">SYSTEM STATUS</div>
@@ -141,6 +199,29 @@ body.ai-speaking #three-container canvas {
     <strong>AI CONTROL CENTER</strong>
     <span class="pill">● POWERED BY GEMINI</span>
   </div>
+
+  <section class="daily-grid">
+    <article class="daily-card">
+      <span>✦ ONE USEFUL UPDATE</span>
+      <h3>Your daily highlight</h3>
+      <p>Your useful updates will appear here.</p>
+    </article>
+    <article class="daily-card">
+      <span>◎ FOR YOUR GOALS</span>
+      <h3>Keep moving forward</h3>
+      <p>Suggestions and learning goals will appear here.</p>
+    </article>
+    <article class="daily-card">
+      <span>◷ TODAY'S SUMMARY</span>
+      <h3>Your day at a glance</h3>
+      <p>Your activity summary will appear here.</p>
+    </article>
+    <article class="daily-card remote-card">
+      <span>⌁ ROHIT AI REMOTE</span>
+      <h3>Connect your devices</h3>
+      <p>Phone-to-PC remote connection is planned for a future update.</p>
+    </article>
+  </section>
 
   <section class="hero">
     <div class="virtual-girl">
@@ -248,6 +329,8 @@ function showPanel(name,button){
   Memory:"Conversation memory is being developed. Your private session history is handled by the server.",
   Skills:"Available skills: AI chat, calculations, date, time and voice interaction.",
   Character:"I am ROHIT AI. I can communicate in simple Hindi and English.",
+  "Your World":"Welcome to your ROHIT AI world. Your animated 3D core is ready.",
+  "Voice Chat":"Use the microphone to speak with ROHIT AI and the speaker to hear replies.",
   Settings:"ROHIT AI settings. Voice language: Hindi. AI engine: Gemini."
  };
  document.getElementById("messages").innerText=messages[name]||name;
