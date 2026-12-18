@@ -252,5 +252,22 @@ def ask():
             answer = "Gemini Error: " + str(e)
     return jsonify({"answer": answer})
 
+
+@app.route("/your-world", methods=["POST"])
+def your_world():
+    try:
+        response = client.models.generate_content(
+            model="gemini-3.5-flash-lite",
+            contents=(
+                "You are ROHIT AI. Create exactly 3 useful daily updates "
+                "in simple Hindi. Include one Civil Engineering study tip, "
+                "one technology learning fact, and one positive goal reminder. "
+                "Keep each update short. Do not invent breaking news."
+            )
+        )
+        return jsonify({"updates": response.text or "Updates unavailable."})
+    except Exception:
+        app.logger.exception("Your World request failed")
+        return jsonify({"updates": "Updates abhi load nahi ho paaye."}), 500
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

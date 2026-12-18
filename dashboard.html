@@ -703,16 +703,37 @@ function speak(){
 function showPanel(name,button){
  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
  if(button)button.classList.add("active");
+
+ const box=document.getElementById("messages");
+
+ if(name==="Your World"){
+  box.innerText="Loading your daily updates...";
+  fetch("/your-world",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"}
+  })
+  .then(response=>{
+   if(!response.ok) throw new Error("Update request failed");
+   return response.json();
+  })
+  .then(data=>{
+   box.innerText=data.updates || "Updates unavailable.";
+  })
+  .catch(()=>{
+   box.innerText="Connection error. Please try again.";
+  });
+  return;
+ }
+
  const messages={
   Home:"Welcome to ROHIT AI. Main aapki kya madad kar sakta hoon?",
-  Memory:"Conversation memory is being developed. Your private session history is handled by the server.",
+  Memory:"Your private session history is handled by the server.",
   Skills:"Available skills: AI chat, calculations, date, time and voice interaction.",
   Character:"I am ROHIT AI. I can communicate in simple Hindi and English.",
-  "Your World":"Welcome to your ROHIT AI world. Your animated 3D core is ready.",
   "Voice Chat":"Use the microphone to speak with ROHIT AI and the speaker to hear replies.",
   Settings:"ROHIT AI settings. Voice language: Hindi. AI engine: Gemini."
  };
- document.getElementById("messages").innerText=messages[name]||name;
+ box.innerText=messages[name]||name;
 }
 function saveNote(){
  const note=document.getElementById("notes").value;
