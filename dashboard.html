@@ -328,6 +328,201 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
   }
 }
 
+
+/* REFERENCE DESIGN - ROHIT AI */
+html,body {
+  width:100%;
+  min-height:100%;
+  height:auto;
+  overflow-x:hidden;
+  overflow-y:auto;
+}
+.app {
+  display:grid !important;
+  grid-template-columns:220px minmax(0,1fr) 260px !important;
+  gap:12px !important;
+  width:100%;
+  max-width:1800px !important;
+  min-height:100vh;
+  height:auto !important;
+  margin:auto;
+  padding:12px !important;
+  overflow:visible !important;
+}
+.left,.right {
+  position:relative !important;
+  inset:auto !important;
+  top:auto !important;
+  right:auto !important;
+  left:auto !important;
+  width:auto !important;
+  max-height:none !important;
+  overflow-y:auto;
+  z-index:5;
+}
+.center {
+  position:relative !important;
+  inset:auto !important;
+  height:auto !important;
+  min-height:calc(100vh - 24px) !important;
+  padding:15px !important;
+  border:1px solid #087dbb;
+  border-radius:20px;
+  background:linear-gradient(180deg,#06172aee,#020914f5);
+  overflow:hidden !important;
+  z-index:2;
+}
+.top {
+  position:relative !important;
+  inset:auto !important;
+  left:auto !important;
+  top:auto !important;
+  transform:none !important;
+  width:100%;
+  z-index:5;
+}
+.hero {
+  position:relative !important;
+  inset:auto !important;
+  display:block !important;
+  width:100%;
+  height:min(68vh,680px);
+  min-height:500px;
+  margin-top:12px;
+  overflow:hidden !important;
+  border:1px solid #087dbb55;
+  border-radius:18px;
+  background:radial-gradient(ellipse at 50% 55%,#063c6855,transparent 65%);
+  pointer-events:auto !important;
+}
+#three-container {
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  z-index:0 !important;
+  opacity:.8;
+}
+.virtual-girl {
+  display:block !important;
+  position:absolute !important;
+  left:36% !important;
+  top:48% !important;
+  transform:translate(-50%,-50%) !important;
+  width:min(48%,390px) !important;
+  height:88% !important;
+  margin:0 !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  overflow:visible !important;
+  z-index:2 !important;
+}
+.virtual-girl img {
+  width:100%;
+  height:100%;
+  object-fit:contain !important;
+  object-position:center bottom !important;
+}
+.virtual-portrait {
+  display:block !important;
+  position:absolute !important;
+  right:3% !important;
+  top:45% !important;
+  transform:translateY(-50%) !important;
+  width:min(31%,245px) !important;
+  height:57% !important;
+  border:2px solid #00dfff;
+  border-radius:18px;
+  overflow:hidden !important;
+  z-index:3 !important;
+  box-shadow:0 0 18px #00cfff,0 0 38px #007bff;
+}
+.virtual-portrait img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 20%;
+}
+.hero:after {
+  content:"";
+  position:absolute;
+  left:15%;
+  bottom:9%;
+  width:70%;
+  height:12%;
+  border:5px solid #00cfff;
+  border-radius:50%;
+  box-shadow:0 0 18px #00cfff,0 0 45px #007bff,inset 0 0 20px #00cfff;
+  transform:perspective(180px) rotateX(18deg);
+  z-index:1;
+  pointer-events:none;
+}
+.hero h1 {
+  bottom:5px !important;
+  z-index:4;
+  font-size:20px !important;
+}
+.hero p {
+  bottom:-15px !important;
+  z-index:4;
+}
+.hero .start {
+  display:none;
+}
+.messages {
+  position:relative !important;
+  inset:auto !important;
+  transform:none !important;
+  width:100% !important;
+  height:100px !important;
+  margin-top:12px;
+}
+.controls {
+  position:relative !important;
+  inset:auto !important;
+  transform:none !important;
+  width:100% !important;
+  margin-top:8px;
+}
+.section-label,.footer {
+  display:block !important;
+}
+.right h3 {
+  margin-top:12px;
+}
+@media(max-width:900px) {
+  .app {
+    grid-template-columns:170px minmax(0,1fr) !important;
+  }
+  .right {
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+  }
+}
+@media(max-width:650px) {
+  .app {
+    display:flex !important;
+    flex-direction:column !important;
+    padding:8px !important;
+  }
+  .left {order:1}
+  .center {order:2;min-height:650px !important}
+  .right {order:3;display:block}
+  .nav {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .hero {height:470px;min-height:470px}
+  .virtual-girl {
+    left:43% !important;
+    width:65% !important;
+    height:78% !important;
+  }
+  .virtual-portrait {display:none !important}
+  .hero:after {width:85%;left:7%;bottom:9%}
+  .messages {height:90px !important}
+}
+
 </style>
 </head>
 <body>
