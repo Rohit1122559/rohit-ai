@@ -231,7 +231,17 @@ def ask():
 
             response = client.models.generate_content(
                 model="gemini-3.5-flash-lite",
-                contents="You are ROHIT AI. Answer in simple Hindi or English. Use this conversation context:\n" + conversation
+                contents=(
+                    "You are ROHIT AI, an empathetic AI assistant. "
+                    "Answer in simple Hindi or English, matching the user's language. "
+                    "Carefully infer the user's possible emotion from their words, "
+                    "such as happy, sad, confused, frustrated, or excited. "
+                    "Do not assume an emotion with certainty or diagnose the user. "
+                    "If the user seems upset, respond calmly and kindly. "
+                    "If confused, explain step by step. If happy, respond positively. "
+                    "Never claim that you literally feel human emotions. "
+                    "Use the conversation context below:\\n" + conversation
+                )
             )
             answer = response.text or "Mujhe jawab nahi mila."
 
