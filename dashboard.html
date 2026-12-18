@@ -236,6 +236,46 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
     }
 }
 
+/* CHATGPT STYLE CONVERSATION */
+.messages {
+    height: min(42vh, 360px) !important;
+    overflow-y: auto !important;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    white-space: normal !important;
+    padding: 16px !important;
+    text-align: left;
+    background: #071321eF;
+    backdrop-filter: blur(12px);
+}
+.chat-message {
+    max-width: 88%;
+    padding: 12px 15px;
+    border-radius: 15px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.chat-message.user {
+    align-self: flex-end;
+    background: #07558a;
+    color: white;
+    border: 1px solid #168cff;
+}
+.chat-message.ai {
+    align-self: flex-start;
+    background: #10243a;
+    color: #d9efff;
+    border: 1px solid #214867;
+}
+@media(max-width:650px) {
+    .messages {
+        height: 34vh !important;
+        bottom: 62px;
+        width: calc(100vw - 20px);
+    }
+}
 </style>
 </head>
 <body>
@@ -504,45 +544,3 @@ document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="E
 </script>
 </body>
 </html>
-
-
-/* CHATGPT STYLE CONVERSATION */
-.messages {
-    height: min(42vh, 360px) !important;
-    overflow-y: auto !important;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    white-space: normal !important;
-    padding: 16px !important;
-    text-align: left;
-    background: #071321eF;
-    backdrop-filter: blur(12px);
-}
-.chat-message {
-    max-width: 88%;
-    padding: 12px 15px;
-    border-radius: 15px;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-.chat-message.user {
-    align-self: flex-end;
-    background: #07558a;
-    color: white;
-    border: 1px solid #168cff;
-}
-.chat-message.ai {
-    align-self: flex-start;
-    background: #10243a;
-    color: #d9efff;
-    border: 1px solid #214867;
-}
-@media(max-width:650px) {
-    .messages {
-        height: 34vh !important;
-        bottom: 62px;
-        width: calc(100vw - 20px);
-    }
-}
