@@ -203,9 +203,37 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden}
 }
 
 
-/* HIDE VIRTUAL ASSISTANT PHOTO */
+
+
+/* ROHIT AI HOLOGRAM CHARACTER */
 .virtual-girl {
-    display: none !important;
+    display: block !important;
+    position: absolute;
+    left: 50%;
+    top: 43%;
+    transform: translate(-50%, -50%);
+    width: min(58vw, 480px);
+    height: 70vh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    overflow: visible;
+    z-index: 2;
+    pointer-events: none;
+}
+.virtual-girl img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+@media(max-width:650px) {
+    .virtual-girl {
+        top: 40%;
+        width: 70vw;
+        height: 58vh;
+    }
 }
 
 </style>
