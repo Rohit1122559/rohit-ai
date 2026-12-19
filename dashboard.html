@@ -674,6 +674,104 @@ html,body{width:100%!important;height:100%!important;margin:0!important;overflow
 .controls{bottom:8px!important;width:calc(100vw - 20px)!important}
 }
 
+/* ROHIT AI 3.0 COSMIC DASHBOARD */
+body {
+  background:
+    radial-gradient(ellipse at 50% 45%, #102b58 0%, #07152e 45%, #020611 100%) !important;
+  color: #eaf7ff;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%, #ffffffaa 50%, transparent),
+    radial-gradient(2px 2px at 70% 20%, #55ddffaa 50%, transparent),
+    radial-gradient(1px 1px at 40% 80%, #ffffffaa 50%, transparent),
+    radial-gradient(2px 2px at 85% 65%, #55ddffaa 50%, transparent);
+  background-size: 220px 220px;
+  animation: cosmicStars 18s linear infinite;
+}
+
+@keyframes cosmicStars {
+  from { transform: translateY(0); }
+  to { transform: translateY(-100px); }
+}
+
+.panel {
+  background: #07172bdc !important;
+  border: 1px solid #20cfff55 !important;
+  box-shadow: 0 0 22px #008cff22;
+  border-radius: 18px;
+}
+
+.nav {
+  display: grid;
+  gap: 10px;
+}
+
+.nav button {
+  min-height: 44px;
+  border: 1px solid #25cfff44 !important;
+  border-radius: 12px;
+  background: #0b2545 !important;
+  color: #eaf7ff !important;
+  transition: .25s ease;
+}
+
+.nav button:hover,
+.nav button.active {
+  border-color: #35e5ff !important;
+  box-shadow: 0 0 16px #00bfff66;
+  transform: translateY(-2px);
+}
+
+.daily-card {
+  border: 1px solid #27cfff55 !important;
+  background: #0a1d35dd !important;
+  box-shadow: 0 0 14px #008cff22;
+}
+
+.rohit-radiation {
+  display: inline-block;
+  color: #ffe66d;
+  font-size: 38px;
+  text-shadow: 0 0 10px #ffb700, 0 0 25px #ff8c00;
+  animation: radiationPulse 2s ease-in-out infinite;
+  vertical-align: middle;
+}
+
+@keyframes radiationPulse {
+  50% {
+    transform: rotate(18deg) scale(1.15);
+    text-shadow: 0 0 20px #ffcc00, 0 0 35px #ff8800;
+  }
+}
+
+@media (max-width: 650px) {
+  .nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .nav button {
+    min-width: 0;
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+
+  .panel {
+    padding: 10px !important;
+  }
+
+  .daily-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -729,7 +827,7 @@ html,body{width:100%!important;height:100%!important;margin:0!important;overflow
 
   <section class="hero">
     <div id="three-container"></div>
-    <h1>ROHIT AI CORE</h1>
+    <h1><span class="rohit-radiation">☢️</span> ROHIT AI CORE</h1>
     <p>YOUR PERSONAL FUTURISTIC AI ASSISTANT</p>
     <button class="start" onclick="startAI()">▶ START AI</button>
   </section>
