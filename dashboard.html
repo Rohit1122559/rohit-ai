@@ -773,6 +773,84 @@ body::before {
 }
 
 .hero h1{display:block;line-height:1.4;margin-bottom:14px;position:relative;z-index:2}.hero-subtitle{display:block;line-height:1.6;margin-top:10px;position:relative;z-index:2}
+
+/* ROHIT AI MAYA STYLE DASHBOARD V1 */
+html,body{
+ width:100%!important;height:auto!important;min-height:100%!important;
+ overflow-x:hidden!important;overflow-y:auto!important;
+}
+body{background:radial-gradient(ellipse at 50% 30%,#102b58,#030711 75%)!important}
+.app{
+ display:grid!important;
+ grid-template-columns:220px minmax(0,1fr) 250px!important;
+ gap:14px!important;padding:14px!important;
+ width:100%!important;max-width:1700px!important;
+ height:auto!important;min-height:100vh!important;
+ margin:auto!important;overflow:visible!important;
+}
+.panel{position:relative!important;inset:auto!important;min-width:0!important}
+.left,.right{
+ position:relative!important;top:auto!important;left:auto!important;right:auto!important;
+ width:auto!important;max-height:none!important;overflow:visible!important;
+ z-index:10!important;display:block!important;
+}
+.center{
+ position:relative!important;inset:auto!important;
+ width:auto!important;height:auto!important;min-height:calc(100vh - 28px)!important;
+ padding:16px!important;overflow:visible!important;z-index:2!important;
+ background:linear-gradient(145deg,#07172bdc,#030b18dc)!important;
+ border:1px solid #20cfff55!important;border-radius:20px!important;
+}
+.top{position:relative!important;inset:auto!important;transform:none!important}
+.daily-grid{
+ display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ gap:12px!important;margin:18px 0!important;
+}
+.hero{
+ position:relative!important;inset:auto!important;
+ display:flex!important;min-height:390px!important;height:auto!important;
+ overflow:hidden!important;pointer-events:auto!important;
+}
+#three-container{
+ position:relative!important;inset:auto!important;
+ width:min(330px,75vw)!important;height:300px!important;
+ max-width:100%!important;margin:auto!important;
+ pointer-events:none!important;z-index:1!important;
+}
+.hero h1,.hero p,.hero .start{
+ position:relative!important;left:auto!important;bottom:auto!important;
+ transform:none!important;z-index:2!important;
+}
+.hero h1{font-size:25px!important}
+.hero p{font-size:11px!important}
+.hero .start{margin:10px auto!important}
+.messages{
+ position:relative!important;inset:auto!important;transform:none!important;
+ width:100%!important;height:155px!important;margin-top:12px!important;
+}
+.controls{
+ position:relative!important;inset:auto!important;transform:none!important;
+ width:100%!important;margin-top:10px!important;
+}
+.section-label,.footer{display:block!important}
+.virtual-girl,.virtual-girl img,.virtual-portrait{display:none!important}
+.left .stat-card{display:block!important}
+@media(max-width:950px){
+ .app{grid-template-columns:180px minmax(0,1fr)!important}
+ .right{grid-column:1/-1!important}
+}
+@media(max-width:650px){
+ .app{display:flex!important;flex-direction:column!important;padding:8px!important}
+ .left,.center,.right{width:100%!important;max-height:none!important}
+ .center{min-height:0!important;padding:12px!important}
+ .nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .hero{min-height:330px!important}
+ #three-container{width:230px!important;height:230px!important}
+ .messages{height:125px!important}
+ .controls button{padding:9px!important}
+}
+
 </style>
 </head>
 <body>
@@ -849,6 +927,10 @@ body::before {
   <select id="voiceLanguage" class="tool" aria-label="Voice recognition language">
     <option value="hi-IN">🇮🇳 Hindi</option>
     <option value="en-IN">🇬🇧 English</option>
+  </select>
+  <label class="small" for="voiceOutput">REPLY VOICE</label>
+  <select id="voiceOutput" class="tool">
+    <option value="auto">Auto voice</option>
   </select>
   <button class="tool" onclick="listen()">🎤 START LISTENING</button>
   <button class="tool" onclick="stopVoice()">⏹ STOP VOICE</button>
@@ -1039,6 +1121,26 @@ function stopVoice(){
  activity("Voice conversation stopped.");
 }
 
+
+function populateVoiceOptions(){
+ const select=document.getElementById("voiceOutput");
+ if(!select || !window.speechSynthesis)return;
+ const current=select.value || "auto";
+ const voices=speechSynthesis.getVoices();
+ select.innerHTML='<option value="auto">Auto voice</option>';
+ voices.forEach((voice,index)=>{
+  const option=document.createElement("option");
+  option.value=voice.voiceURI || String(index);
+  option.textContent=voice.name+" ("+voice.lang+")";
+  select.appendChild(option);
+ });
+ if([...select.options].some(o=>o.value===current)){
+  select.value=current;
+ }else{
+  select.value="auto";
+ }
+}
+
 function getFriendlyVoice(lang){
  const voices = speechSynthesis.getVoices();
  const target = lang.toLowerCase().split("-")[0];
@@ -1059,15 +1161,18 @@ function getFriendlyVoice(lang){
  return ranked[0]?.voice || preferred[0] || null;
 }
 speechSynthesis.onvoiceschanged = () => {
+ populateVoiceOptions();
  activity("Voice options loaded.");
 };
+populateVoiceOptions();
 
 function speak(){
  if(!lastAnswer)return;
+ if(!window.speechSynthesis)return;
 
  speechSynthesis.cancel();
 
- const isHindi=/[\\u0900-\\u097F]/.test(lastAnswer);
+ const isHindi=/[\u0900-\u097F]/.test(lastAnswer);
  const lang=isHindi?"hi-IN":"en-GB";
 
  const s=new SpeechSynthesisUtterance(lastAnswer);
@@ -1075,8 +1180,17 @@ function speak(){
  s.rate=0.93;
  s.pitch=0.92;
 
- const voice=getFriendlyVoice(lang);
- if(voice)s.voice=voice;
+ const output=document.getElementById("voiceOutput");
+ const voices=speechSynthesis.getVoices();
+ const selected=output && output.value!=="auto"
+  ? voices.find(v=>v.voiceURI===output.value)
+  : null;
+
+ const voice=selected || getFriendlyVoice(lang);
+ if(voice){
+  s.voice=voice;
+  s.lang=voice.lang || lang;
+ }
 
  isSpeaking=true;
  document.body.classList.add("ai-speaking");
@@ -1084,9 +1198,12 @@ function speak(){
  s.onend=()=>{
   isSpeaking=false;
   document.body.classList.remove("ai-speaking");
+
   if(voiceModeActive){
    activity("Reply finished. Listening again...");
-   setTimeout(()=>{if(voiceModeActive&&!isSpeaking&&!isRequesting&&!recognition)listen();},700);
+   setTimeout(()=>{
+    if(voiceModeActive&&!isSpeaking&&!isRequesting&&!recognition)listen();
+   },700);
   }else{
    activity("Speech completed.");
   }
@@ -1095,8 +1212,11 @@ function speak(){
  s.onerror=()=>{
   isSpeaking=false;
   document.body.classList.remove("ai-speaking");
+
   if(voiceModeActive){
-   setTimeout(()=>{if(voiceModeActive&&!isSpeaking&&!isRequesting&&!recognition)listen();},700);
+   setTimeout(()=>{
+    if(voiceModeActive&&!isSpeaking&&!isRequesting&&!recognition)listen();
+   },700);
   }else{
    activity("Speech stopped.");
   }
@@ -1105,40 +1225,105 @@ function speak(){
  speechSynthesis.speak(s);
 }
 
+
 function showPanel(name,button){
  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
  if(button)button.classList.add("active");
 
- const box=document.getElementById("messages");
+ let overlay=document.getElementById("rohitPanelOverlay");
 
- if(name==="Your World"){
-  box.innerText="Loading your daily updates...";
-  fetch("/your-world",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"}
-  })
-  .then(response=>{
-   if(!response.ok) throw new Error("Update request failed");
-   return response.json();
-  })
-  .then(data=>{
-   box.innerText=data.updates || "Updates unavailable.";
-  })
-  .catch(()=>{
-   box.innerText="Connection error. Please try again.";
-  });
+ if(name==="Home"){
+  if(overlay)overlay.remove();
   return;
  }
 
- const messages={
-  Home:"Welcome to ROHIT AI. Main aapki kya madad kar sakta hoon?",
-  Memory:"Your private session history is handled by the server.",
-  Skills:"Available skills: AI chat, calculations, date, time and voice interaction.",
-  Character:"I am ROHIT AI. I can communicate in simple Hindi and English.",
-  "Voice Chat":"Use the microphone to speak with ROHIT AI and the speaker to hear replies.",
-  Settings:"ROHIT AI settings. Voice language: Hindi. AI engine: Gemini."
+ if(!document.getElementById("rohitPanelStyles")){
+  const style=document.createElement("style");
+  style.id="rohitPanelStyles";
+  style.textContent=`
+   #rohitPanelOverlay{
+    position:fixed;inset:0;z-index:1000;
+    display:flex;align-items:center;justify-content:center;
+    padding:18px;background:rgba(2,8,25,.82);
+    backdrop-filter:blur(12px);
+   }
+   #rohitPanelCard{
+    width:min(620px,100%);max-height:82dvh;overflow:auto;
+    padding:24px;border:1px solid #168cff;border-radius:18px;
+    background:linear-gradient(145deg,#101d38,#07101f);
+    color:#eaf4ff;box-shadow:0 0 35px #087bff35;
+   }
+   #rohitPanelCard h2{color:#65b5ff}
+   #rohitPanelCard p{line-height:1.7;color:#c5d6ed}
+   #rohitPanelCard button{
+    padding:11px 18px;margin:8px 6px 0 0;border-radius:9px;
+    border:1px solid #168cff;background:#102c50;color:white;
+   }
+   @media(max-width:520px){
+    #rohitPanelOverlay{padding:10px}
+    #rohitPanelCard{padding:18px;max-height:86dvh}
+   }`;
+  document.head.appendChild(style);
+ }
+
+ if(!overlay){
+  overlay=document.createElement("div");
+  overlay.id="rohitPanelOverlay";
+  overlay.innerHTML='<section id="rohitPanelCard" role="dialog" aria-modal="true"></section>';
+  document.body.appendChild(overlay);
+ }
+
+ const card=document.getElementById("rohitPanelCard");
+ card.innerHTML="";
+
+ const heading=document.createElement("h2");
+ heading.textContent=name;
+ card.appendChild(heading);
+
+ const close=document.createElement("button");
+ close.textContent="✕ Close";
+ close.onclick=()=>{
+  overlay.remove();
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
+  const home=document.querySelector('.nav button[onclick*="Home"]');
+  if(home)home.classList.add("active");
  };
- box.innerText=messages[name]||name;
+ card.appendChild(close);
+
+ const descriptions={
+  "Memory":"Your conversation memory is managed by the ROHIT AI server.",
+  "Skills":"Current skills: Gemini AI chat, calculations, date, time, Hindi and English voice interaction, and quick notes.",
+  "Character":"I am ROHIT AI. I communicate in Hindi and English and clearly explain when I am uncertain.",
+  "Voice Chat":"Choose a language and reply voice in Voice Control. Use Start Listening or Stop Voice.",
+  "Settings":"Change voice settings in Voice Control. Quick Notes are stored on this device.",
+  "Your World":"Loading your daily updates..."
+ };
+
+ if(name==="Your World"){
+  const message=document.createElement("p");
+  message.textContent="Loading your daily updates...";
+  card.appendChild(message);
+  fetch("/your-world",{method:"POST",headers:{"Content-Type":"application/json"}})
+   .then(r=>{if(!r.ok)throw Error();return r.json();})
+   .then(data=>message.textContent=data.updates || "Updates unavailable.")
+   .catch(()=>message.textContent="Updates could not load. Check your connection.");
+ }else{
+  const para=document.createElement("p");
+  para.textContent=descriptions[name] || "This panel is not available yet.";
+  card.appendChild(para);
+ }
+
+ if(name==="Voice Chat"){
+  const start=document.createElement("button");
+  start.textContent="🎤 Start Listening";
+  start.onclick=()=>listen();
+  card.appendChild(start);
+
+  const stop=document.createElement("button");
+  stop.textContent="⏹ Stop Voice";
+  stop.onclick=()=>stopVoice();
+  card.appendChild(stop);
+ }
 }
 function saveNote(){
  const note=document.getElementById("notes").value;
