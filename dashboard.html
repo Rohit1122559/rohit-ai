@@ -769,248 +769,144 @@ const core = new THREE.Mesh(
 scene.add(core);
 core.visible = false;
 
-// ROHIT AI HOLOGRAPHIC FACE
 
-const face = new THREE.Group();
+// ROHIT AI DIVINE GOLDEN GADA CORE
+const gada = new THREE.Group();
 
-// Smooth 3D holographic face silhouette
-const faceShape = new THREE.Shape();
-faceShape.moveTo(0, 0.88);
-faceShape.bezierCurveTo(-0.38, 0.94, -0.67, 0.72, -0.68, 0.35);
-faceShape.bezierCurveTo(-0.72, -0.08, -0.53, -0.62, -0.20, -0.91);
-faceShape.bezierCurveTo(-0.08, -1.02, 0.08, -1.02, 0.20, -0.91);
-faceShape.bezierCurveTo(0.53, -0.62, 0.72, -0.08, 0.68, 0.35);
-faceShape.bezierCurveTo(0.67, 0.72, 0.38, 0.94, 0, 0.88);
+const gold = new THREE.MeshStandardMaterial({
+ color: 0xffb300,
+ metalness: 0.88,
+ roughness: 0.19,
+ emissive: 0xff7900,
+ emissiveIntensity: 1.25
+});
 
-const faceMesh = new THREE.Mesh(
- new THREE.ExtrudeGeometry(faceShape, {
-  depth: 0.16,
-  bevelEnabled: true,
-  bevelSegments: 5,
-  steps: 1,
-  bevelSize: 0.035,
-  bevelThickness: 0.045,
-  curveSegments: 32
- }),
+const brightGold = new THREE.MeshStandardMaterial({
+ color: 0xffe69a,
+ metalness: 0.8,
+ roughness: 0.16,
+ emissive: 0xffa000,
+ emissiveIntensity: 1.8
+});
+
+// Long golden handle
+const handle = new THREE.Mesh(
+ new THREE.CylinderGeometry(0.075, 0.11, 1.75, 32),
+ gold
+);
+handle.position.y = -0.35;
+gada.add(handle);
+
+// Large rounded mace head
+const head = new THREE.Mesh(
+ new THREE.SphereGeometry(0.58, 64, 64),
+ brightGold
+);
+head.scale.set(0.92, 1.05, 0.82);
+head.position.y = 0.83;
+gada.add(head);
+
+// Decorative neck and handle bands
+for (let i = 0; i < 4; i++) {
+ const band = new THREE.Mesh(
+  new THREE.TorusGeometry(i < 2 ? 0.16 : 0.105, 0.025, 12, 64),
+  brightGold
+ );
+ band.position.y = i < 2 ? 0.28 + i * 0.12 : -0.82 + (i - 2) * 0.16;
+ gada.add(band);
+}
+
+// Crown at the top of the gada
+const crown = new THREE.Mesh(
+ new THREE.SphereGeometry(0.13, 32, 32),
+ brightGold
+);
+crown.position.y = 1.42;
+gada.add(crown);
+
+// Bottom pommel
+const pommel = new THREE.Mesh(
+ new THREE.SphereGeometry(0.14, 32, 32),
+ brightGold
+);
+pommel.position.y = -1.27;
+gada.add(pommel);
+
+// Glowing aura around the gada
+const aura = new THREE.Mesh(
+ new THREE.SphereGeometry(0.9, 48, 48),
  new THREE.MeshBasicMaterial({
-  color: 0x18cfff,
+  color: 0xff8c00,
   transparent: true,
-  opacity: 0.32,
-  side: THREE.DoubleSide
+  opacity: 0.16,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
  })
 );
-faceMesh.position.z = 0.02;
-face.add(faceMesh);
+aura.scale.set(1.15, 1.8, 0.55);
+aura.position.y = 0.35;
+gada.add(aura);
 
-// Soft volumetric blue glow behind the face
-const faceGlow = new THREE.Mesh(
- new THREE.SphereGeometry(0.72, 48, 48),
- new THREE.MeshBasicMaterial({
-  color: 0x008cff,
-  transparent: true,
-  opacity: 0.15
- })
-);
-faceGlow.scale.set(0.88, 1.28, 0.34);
-faceGlow.position.z = -0.13;
-face.add(faceGlow);
+// High-energy rotating rings
+const rings = new THREE.Group();
+gada.add(rings);
 
-// Inner illuminated face layer
-const innerFace = new THREE.Mesh(
- new THREE.ShapeGeometry(faceShape, 40),
- new THREE.MeshBasicMaterial({
-  color: 0x55dfff,
-  transparent: true,
-  opacity: 0.10,
-  side: THREE.DoubleSide
- })
-);
-innerFace.position.z = 0.205;
-face.add(innerFace);
-
-// Smooth glowing face outline
-const outlinePoints = [
- new THREE.Vector3(0,0.88,0.23),
- new THREE.Vector3(-0.48,0.78,0.23),
- new THREE.Vector3(-0.68,0.35,0.23),
- new THREE.Vector3(-0.62,-0.25,0.23),
- new THREE.Vector3(-0.20,-0.91,0.23),
- new THREE.Vector3(0,-0.98,0.23),
- new THREE.Vector3(0.20,-0.91,0.23),
- new THREE.Vector3(0.62,-0.25,0.23),
- new THREE.Vector3(0.68,0.35,0.23),
- new THREE.Vector3(0.48,0.78,0.23),
- new THREE.Vector3(0,0.88,0.23)
-];
-const outlineCurve = new THREE.CatmullRomCurve3(outlinePoints);
-face.add(new THREE.Mesh(
- new THREE.TubeGeometry(outlineCurve, 100, 0.012, 8, false),
- new THREE.MeshBasicMaterial({
-  color: 0x8af7ff,
-  transparent: true,
-  opacity: 0.9
- })
-));
-
-// Eye sockets and glowing eyes
-const eyeMeshes = [];
-
-function makeEye(x) {
- const socket = new THREE.Mesh(
-  new THREE.SphereGeometry(0.14, 24, 24),
+for (let i = 0; i < 5; i++) {
+ const ring = new THREE.Mesh(
+  new THREE.TorusGeometry(1.05 + i * 0.12, 0.012, 10, 128),
   new THREE.MeshBasicMaterial({
-   color: 0x0079d8,
+   color: i % 2 ? 0xff8c00 : 0xffdf70,
    transparent: true,
-   opacity: 0.32
+   opacity: 0.82,
+   blending: THREE.AdditiveBlending
   })
  );
- socket.position.set(x, 0.20, 0.245);
- socket.scale.set(1.5, 0.75, 0.35);
- face.add(socket);
-
- const eye = new THREE.Mesh(
-  new THREE.SphereGeometry(0.075, 32, 32),
-  new THREE.MeshBasicMaterial({color:0xafffff})
- );
- eye.position.set(x, 0.20, 0.30);
- eye.scale.set(1.5, 0.65, 0.65);
- face.add(eye);
- eyeMeshes.push(eye);
-
- const pupil = new THREE.Mesh(
-  new THREE.SphereGeometry(0.032, 20, 20),
-  new THREE.MeshBasicMaterial({color:0xffffff})
- );
- pupil.position.set(x, 0.20, 0.35);
- face.add(pupil);
-
- const browCurve = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(x-0.15,0.36,0.28),
-  new THREE.Vector3(x,0.41,0.30),
-  new THREE.Vector3(x+0.15,0.36,0.28)
- ]);
- face.add(new THREE.Mesh(
-  new THREE.TubeGeometry(browCurve, 24, 0.018, 8, false),
-  new THREE.MeshBasicMaterial({color:0x65eaff})
- ));
-}
-makeEye(-0.25);
-makeEye(0.25);
-
-// Soft nose bridge and tip
-const noseCurve = new THREE.CatmullRomCurve3([
- new THREE.Vector3(0,0.12,0.25),
- new THREE.Vector3(-0.025,-0.02,0.32),
- new THREE.Vector3(0,-0.13,0.35)
-]);
-face.add(new THREE.Mesh(
- new THREE.TubeGeometry(noseCurve, 24, 0.018, 10, false),
- new THREE.MeshBasicMaterial({color:0x8af5ff})
-));
-
-// Natural curved lips
-const mouthCurve = new THREE.CatmullRomCurve3([
- new THREE.Vector3(-0.18,-0.38,0.27),
- new THREE.Vector3(-0.09,-0.43,0.31),
- new THREE.Vector3(0,-0.44,0.32),
- new THREE.Vector3(0.09,-0.43,0.31),
- new THREE.Vector3(0.18,-0.38,0.27)
-]);
-face.add(new THREE.Mesh(
- new THREE.TubeGeometry(mouthCurve, 32, 0.016, 8, false),
- new THREE.MeshBasicMaterial({color:0xb1ffff})
-));
-
-// Holographic hair arc
-const hairPoints = [];
-for(let i=0;i<=32;i++){
- const a = Math.PI + Math.PI*i/32;
- hairPoints.push(new THREE.Vector3(
-  Math.cos(a)*0.70,
-  0.48 + Math.sin(a)*0.54,
-  0.23
- ));
-}
-const hairCurve = new THREE.CatmullRomCurve3(hairPoints);
-face.add(new THREE.Mesh(
- new THREE.TubeGeometry(hairCurve, 100, 0.025, 10, false),
- new THREE.MeshBasicMaterial({color:0x36dfff})
-));
-
-// Flowing light hair strands
-for(let i=0;i<13;i++){
- const x = -0.60 + i*0.10;
- const strandCurve = new THREE.CatmullRomCurve3([
-  new THREE.Vector3(x*0.7,0.78,0.20),
-  new THREE.Vector3(x,0.48,0.22),
-  new THREE.Vector3(x*1.08,0.05,0.20),
-  new THREE.Vector3(x*1.12,-0.34,0.16)
- ]);
- face.add(new THREE.Mesh(
-  new THREE.TubeGeometry(strandCurve, 40, 0.009, 6, false),
-  new THREE.MeshBasicMaterial({
-   color:i%2 ? 0x168cff : 0x8af5ff,
-   transparent:true,
-   opacity:0.72
-  })
- ));
+ ring.rotation.x = 0.35 + i * 0.28;
+ ring.rotation.y = i * 0.4;
+ rings.add(ring);
 }
 
-// Floating holographic energy particles around the face
+// Golden radiation particles
 const radiationPositions = [];
-for(let i=0;i<180;i++){
+for (let i = 0; i < 700; i++) {
  const a = i * 2.399;
- const r = 0.82 + (i%17)*0.035;
+ const r = 0.85 + Math.random() * 1.15;
  radiationPositions.push(
-  Math.cos(a)*r,
-  Math.sin(a)*r*1.35,
-  0.10 + (i%7)*0.035
+  Math.cos(a) * r,
+  (Math.random() - 0.5) * 3.5,
+  Math.sin(a) * r * 0.45
  );
 }
+
 const radiationGeometry = new THREE.BufferGeometry();
 radiationGeometry.setAttribute(
  "position",
  new THREE.Float32BufferAttribute(radiationPositions, 3)
 );
+
 const radiation = new THREE.Points(
  radiationGeometry,
  new THREE.PointsMaterial({
-  color:0x55eaff,
-  size:0.018,
-  transparent:true,
-  opacity:0.85,
-  sizeAttenuation:true
+  color: 0xffc247,
+  size: 0.035,
+  transparent: true,
+  opacity: 0.95,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false
  })
 );
-face.add(radiation);
+gada.add(radiation);
 
-// Rotating holographic rings
-const rings = new THREE.Group();
-face.add(rings);
-
-for(let i=0;i<3;i++){
- const ring = new THREE.Mesh(
-  new THREE.TorusGeometry(1.12 + i*0.13, 0.009, 8, 100),
-  new THREE.MeshBasicMaterial({
-   color: i%2 ? 0x168cff : 0x55eeff,
-   transparent: true,
-   opacity: 0.65
-  })
- );
- ring.rotation.x = 0.35 + i*0.35;
- rings.add(ring);
-}
-
-// Add complete holographic face to the 3D scene
-scene.add(face);
-face.position.z = 0;
+gada.position.y = 0;
+gada.scale.set(1, 1, 1);
+scene.add(gada);
 
 const glow = new THREE.Mesh(
  new THREE.SphereGeometry(1.18, 32, 32),
  new THREE.MeshBasicMaterial({
-  color: 0x008cff,
+  color: 0xff8c00,
   transparent: true,
-  opacity: 0.12
+  opacity: 0.16
  })
 );
 scene.add(glow);
@@ -1020,10 +916,10 @@ const positions=[];
  }
  const pg=new THREE.BufferGeometry();
  pg.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
- const particles=new THREE.Points(pg,new THREE.PointsMaterial({color:0x55eeff,size:.025}));
+ const particles=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffbd45,size:.035}));
  scene.add(particles);
 
- const light=new THREE.PointLight(0x52eaff,3);
+ const light=new THREE.PointLight(0xffa020,4);
  light.position.set(2,3,4);
  scene.add(light);
  scene.add(new THREE.AmbientLight(0xffffff,.8));
@@ -1046,14 +942,16 @@ const positions=[];
 
   particles.rotation.y += 0.0008;
 
-  face.rotation.y = Math.sin(t * 0.45) * 0.12;
-  face.position.y = Math.sin(t * 1.1) * 0.045;
+  gada.rotation.y = Math.sin(t * 0.45) * 0.10;
+  gada.position.y = Math.sin(t * 1.1) * 0.035;
 
-  rings.rotation.y += 0.004;
-  rings.rotation.z += 0.002;
+  rings.rotation.y += 0.009;
+  rings.rotation.z += 0.004;
 
-  faceGlow.material.opacity =
-   0.08 + (Math.sin(t * 2) + 1) * 0.025;
+  aura.material.opacity =
+   0.12 + (Math.sin(t * 3) + 1) * 0.055;
+
+  radiation.rotation.y += 0.003;
 
 core.rotation.y += 0.006;
 core.rotation.x += 0.003;
