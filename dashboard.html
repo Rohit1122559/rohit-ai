@@ -760,13 +760,6 @@ document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="E
  box.appendChild(renderer.domElement);
 
 
- const ring=new THREE.Mesh(
-  new THREE.TorusGeometry(1.43,.012,8,120),
-  new THREE.MeshBasicMaterial({color:0x00dfff,transparent:true,opacity:.7})
- );
- ring.rotation.x=.55;
- ring.rotation.y=.35;
- scene.add(ring);
 
  const positions=[];
  for(let i=0;i<220;i++){
@@ -793,7 +786,6 @@ document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="E
 
  function animate(){
   requestAnimationFrame(animate);
-  ring.rotation.z+=.002;
   particles.rotation.y+=.0008;
   renderer.render(scene,camera);
  }
