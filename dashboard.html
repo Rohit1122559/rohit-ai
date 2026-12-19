@@ -672,13 +672,34 @@ function listen(){
  rec.start();
  activity("Listening...");
 }
+function getFriendlyVoice(lang){
+ const voices = speechSynthesis.getVoices();
+ const isHindi = lang.startsWith("hi");
+ const preferred = voices.filter(v =>
+  isHindi
+   ? v.lang.toLowerCase().startsWith("hi")
+   : v.lang.toLowerCase().startsWith("en")
+ );
+ return preferred.find(v =>
+  /female|woman|zira|samantha|google.*(hindi|english)/i.test(v.name)
+ ) || preferred[0] || null;
+}
+
 function speak(){
  if(!lastAnswer)return;
 
- const s=new SpeechSynthesisUtterance(lastAnswer);
- s.lang="hi-IN";
-
  speechSynthesis.cancel();
+
+ const isHindi = /[\u0900-\u097F]/.test(lastAnswer);
+ const lang = isHindi ? "hi-IN" : "en-IN";
+
+ const s = new SpeechSynthesisUtterance(lastAnswer);
+ s.lang = lang;
+ s.rate = 0.95;
+ s.pitch = 1.08;
+
+ const voice = getFriendlyVoice(lang);
+ if(voice) s.voice = voice;
 
  document.body.classList.add("ai-speaking");
 
