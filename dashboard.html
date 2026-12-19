@@ -650,6 +650,7 @@ async function ask(){
   lastAnswer=d.answer||"No answer received";
   thinking.textContent="ROHIT AI: "+lastAnswer;
   activity("Response received successfully.");
+  speak();
  }catch(e){
   thinking.textContent="ROHIT AI: Connection error. Please try again.";
   activity("Connection error. Check your internet or server.");
