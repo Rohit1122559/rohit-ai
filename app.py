@@ -184,9 +184,12 @@ def ask():
     answer = ""
 
     match = re.search(
-        r"(?:my name is|mera naam)\s+([a-zA-Z]+)",
+        r"(?:my name is|mera naam)\s+([a-zA-Z]+)(?:\s+hai)?[.!?]?$",
         q, re.IGNORECASE
     )
+
+    if match and match.group(1).lower() in {"kya", "what", "who"}:
+        match = None
 
     if match:
         name = match.group(1)
