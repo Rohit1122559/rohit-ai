@@ -767,6 +767,96 @@ const core = new THREE.Mesh(
  })
 );
 scene.add(core);
+core.visible = false;
+
+// ROHIT AI HOLOGRAPHIC FACE
+const face = new THREE.Group();
+scene.add(face);
+
+// Holographic face shape
+const head = new THREE.Mesh(
+ new THREE.SphereGeometry(0.85, 40, 40),
+ new THREE.MeshBasicMaterial({
+  color: 0x35eaff,
+  transparent: true,
+  opacity: 0.16,
+  wireframe: true
+ })
+);
+head.scale.set(0.82, 1.15, 0.48);
+face.add(head);
+
+// Face inner glow
+const faceGlow = new THREE.Mesh(
+ new THREE.SphereGeometry(0.72, 32, 32),
+ new THREE.MeshBasicMaterial({
+  color: 0x008cff,
+  transparent: true,
+  opacity: 0.10
+ })
+);
+faceGlow.scale.set(0.82, 1.12, 0.48);
+face.add(faceGlow);
+
+// Glowing eyes
+function makeEye(x) {
+ const eye = new THREE.Mesh(
+  new THREE.SphereGeometry(0.105, 24, 24),
+  new THREE.MeshBasicMaterial({color: 0x8fffff})
+ );
+ eye.position.set(x, 0.20, 0.39);
+ eye.scale.set(1.35, 0.55, 0.5);
+ face.add(eye);
+
+ const pupil = new THREE.Mesh(
+  new THREE.SphereGeometry(0.045, 16, 16),
+  new THREE.MeshBasicMaterial({color: 0xffffff})
+ );
+ pupil.position.set(x, 0.20, 0.44);
+ face.add(pupil);
+}
+makeEye(-0.25);
+makeEye(0.25);
+
+// Nose
+const nose = new THREE.Mesh(
+ new THREE.SphereGeometry(0.055, 16, 16),
+ new THREE.MeshBasicMaterial({color: 0x55ddff})
+);
+nose.position.set(0, -0.02, 0.42);
+nose.scale.set(0.65, 1.5, 0.6);
+face.add(nose);
+
+// Glowing mouth
+const mouthCurve = new THREE.CatmullRomCurve3([
+ new THREE.Vector3(-0.19,-0.30,0.40),
+ new THREE.Vector3(-0.09,-0.35,0.43),
+ new THREE.Vector3(0.09,-0.35,0.43),
+ new THREE.Vector3(0.19,-0.30,0.40)
+]);
+const mouth = new THREE.Mesh(
+ new THREE.TubeGeometry(mouthCurve, 24, 0.012, 8, false),
+ new THREE.MeshBasicMaterial({color: 0x8fffff})
+);
+face.add(mouth);
+
+// Rotating holographic rings
+const rings = new THREE.Group();
+face.add(rings);
+
+for(let i=0;i<3;i++){
+ const ring = new THREE.Mesh(
+  new THREE.TorusGeometry(1.12 + i*0.13, 0.009, 8, 100),
+  new THREE.MeshBasicMaterial({
+   color: i%2 ? 0x168cff : 0x55eeff,
+   transparent: true,
+   opacity: 0.65
+  })
+ );
+ ring.rotation.x = 0.35 + i*0.35;
+ rings.add(ring);
+}
+
 
 const glow = new THREE.Mesh(
  new THREE.SphereGeometry(1.18, 32, 32),
@@ -800,9 +890,23 @@ const positions=[];
  resize();
  window.addEventListener("resize",resize);
 
+ const clock = new THREE.Clock();
+
  function animate(){
   requestAnimationFrame(animate);
-  particles.rotation.y+=.0008;
+
+  const t = clock.getElapsedTime();
+
+  particles.rotation.y += 0.0008;
+
+  face.rotation.y = Math.sin(t * 0.45) * 0.12;
+  face.position.y = Math.sin(t * 1.1) * 0.045;
+
+  rings.rotation.y += 0.004;
+  rings.rotation.z += 0.002;
+
+  faceGlow.material.opacity =
+   0.08 + (Math.sin(t * 2) + 1) * 0.025;
 
 core.rotation.y += 0.006;
 core.rotation.x += 0.003;
