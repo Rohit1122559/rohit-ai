@@ -755,174 +755,152 @@ document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="E
 
 
 
- // ROHIT AI GLOWING CORE
-const core = new THREE.Mesh(
- new THREE.IcosahedronGeometry(1, 3),
- new THREE.MeshStandardMaterial({
-  color: 0x168cff,
-  metalness: 0.65,
-  roughness: 0.22,
-  emissive: 0x032d65,
-  emissiveIntensity: 1.5
- })
-);
-scene.add(core);
-core.visible = false;
 
+ // ROHIT AI COSMIC ENERGY REACTOR
+ const reactor = new THREE.Group();
+ scene.add(reactor);
 
-// ROHIT AI DIVINE GOLDEN GADA CORE
-const gada = new THREE.Group();
-
-const gold = new THREE.MeshStandardMaterial({
- color: 0xffb300,
- metalness: 0.88,
- roughness: 0.19,
- emissive: 0xff7900,
- emissiveIntensity: 1.25
-});
-
-const brightGold = new THREE.MeshStandardMaterial({
- color: 0xffe69a,
- metalness: 0.8,
- roughness: 0.16,
- emissive: 0xffa000,
- emissiveIntensity: 1.8
-});
-
-// Long golden handle
-const handle = new THREE.Mesh(
- new THREE.CylinderGeometry(0.075, 0.11, 1.75, 32),
- gold
-);
-handle.position.y = -0.35;
-gada.add(handle);
-
-// Large rounded mace head
-const head = new THREE.Mesh(
- new THREE.SphereGeometry(0.58, 64, 64),
- brightGold
-);
-head.scale.set(0.92, 1.05, 0.82);
-head.position.y = 0.83;
-gada.add(head);
-
-// Decorative neck and handle bands
-for (let i = 0; i < 4; i++) {
- const band = new THREE.Mesh(
-  new THREE.TorusGeometry(i < 2 ? 0.16 : 0.105, 0.025, 12, 64),
-  brightGold
- );
- band.position.y = i < 2 ? 0.28 + i * 0.12 : -0.82 + (i - 2) * 0.16;
- gada.add(band);
-}
-
-// Crown at the top of the gada
-const crown = new THREE.Mesh(
- new THREE.SphereGeometry(0.13, 32, 32),
- brightGold
-);
-crown.position.y = 1.42;
-gada.add(crown);
-
-// Bottom pommel
-const pommel = new THREE.Mesh(
- new THREE.SphereGeometry(0.14, 32, 32),
- brightGold
-);
-pommel.position.y = -1.27;
-gada.add(pommel);
-
-// Glowing aura around the gada
-const aura = new THREE.Mesh(
- new THREE.SphereGeometry(0.9, 48, 48),
- new THREE.MeshBasicMaterial({
-  color: 0xff8c00,
-  transparent: true,
-  opacity: 0.16,
-  blending: THREE.AdditiveBlending,
-  depthWrite: false
- })
-);
-aura.scale.set(1.15, 1.8, 0.55);
-aura.position.y = 0.35;
-gada.add(aura);
-
-// High-energy rotating rings
-const rings = new THREE.Group();
-gada.add(rings);
-
-for (let i = 0; i < 5; i++) {
- const ring = new THREE.Mesh(
-  new THREE.TorusGeometry(1.05 + i * 0.12, 0.012, 10, 128),
-  new THREE.MeshBasicMaterial({
-   color: i % 2 ? 0xff8c00 : 0xffdf70,
-   transparent: true,
-   opacity: 0.82,
-   blending: THREE.AdditiveBlending
+ // Floating central plasma sphere
+ const core = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(0.88, 5),
+  new THREE.MeshStandardMaterial({
+   color: 0x168cff,
+   metalness: 0.55,
+   roughness: 0.2,
+   emissive: 0x0756c9,
+   emissiveIntensity: 1.8
   })
  );
- ring.rotation.x = 0.35 + i * 0.28;
- ring.rotation.y = i * 0.4;
- rings.add(ring);
-}
+ reactor.add(core);
 
-// Golden radiation particles
-const radiationPositions = [];
-for (let i = 0; i < 700; i++) {
- const a = i * 2.399;
- const r = 0.85 + Math.random() * 1.15;
- radiationPositions.push(
-  Math.cos(a) * r,
-  (Math.random() - 0.5) * 3.5,
-  Math.sin(a) * r * 0.45
+ // Fine energy grid around the sphere
+ const coreWire = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(0.94, 2),
+  new THREE.MeshBasicMaterial({
+   color: 0x75dfff,
+   wireframe: true,
+   transparent: true,
+   opacity: 0.22
+  })
  );
-}
+ reactor.add(coreWire);
 
-const radiationGeometry = new THREE.BufferGeometry();
-radiationGeometry.setAttribute(
- "position",
- new THREE.Float32BufferAttribute(radiationPositions, 3)
-);
+ // Golden inner energy nucleus
+ const nucleus = new THREE.Mesh(
+  new THREE.SphereGeometry(0.27, 32, 32),
+  new THREE.MeshBasicMaterial({
+   color: 0xffd36a,
+   transparent: true,
+   opacity: 0.72
+  })
+ );
+ reactor.add(nucleus);
 
-const radiation = new THREE.Points(
- radiationGeometry,
- new THREE.PointsMaterial({
-  color: 0xffc247,
-  size: 0.035,
-  transparent: true,
-  opacity: 0.95,
-  blending: THREE.AdditiveBlending,
-  depthWrite: false
- })
-);
-gada.add(radiation);
+ // Blue and gold orbital rings
+ const orbits = new THREE.Group();
+ scene.add(orbits);
 
-gada.position.y = 0;
-gada.scale.set(1, 1, 1);
-scene.add(gada);
+ const orbitSpecs = [
+  [1.35, 0.018, 0x39bfff, 0.42, 0.15],
+  [1.58, 0.012, 0xffcf65, 1.08, 0.62],
+  [1.82, 0.010, 0x168cff, 1.72, 0.28],
+  [2.02, 0.009, 0xffb94d, 0.72, 1.12]
+ ];
 
-const glow = new THREE.Mesh(
- new THREE.SphereGeometry(1.18, 32, 32),
- new THREE.MeshBasicMaterial({
-  color: 0xff8c00,
-  transparent: true,
-  opacity: 0.16
- })
-);
-scene.add(glow);
-const positions=[];
- for(let i=0;i<220;i++){
-  positions.push((Math.random()-.5)*5,(Math.random()-.5)*5,(Math.random()-.5)*3);
+ orbitSpecs.forEach((spec) => {
+  const ring = new THREE.Mesh(
+   new THREE.TorusGeometry(spec[0], spec[1], 12, 160),
+   new THREE.MeshBasicMaterial({
+    color: spec[2],
+    transparent: true,
+    opacity: 0.78,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false
+   })
+  );
+  ring.rotation.x = spec[3];
+  ring.rotation.y = spec[4];
+  orbits.add(ring);
+ });
+
+ // Curved energy streams around the reactor
+ const arcGroup = new THREE.Group();
+ reactor.add(arcGroup);
+
+ for (let i = 0; i < 3; i++) {
+  const points = [];
+  for (let j = 0; j <= 32; j++) {
+   const angle = (j / 32) * Math.PI * 2;
+   const radius = 1.02 + i * 0.09;
+   points.push(new THREE.Vector3(
+    Math.cos(angle) * radius,
+    Math.sin(angle * 1.5 + i) * 0.22,
+    Math.sin(angle) * radius * 0.55
+   ));
+  }
+  const curve = new THREE.CatmullRomCurve3(points);
+  const arc = new THREE.Mesh(
+   new THREE.TubeGeometry(curve, 96, 0.009, 6, false),
+   new THREE.MeshBasicMaterial({
+    color: i === 1 ? 0xffd36a : 0x55caff,
+    transparent: true,
+    opacity: 0.82,
+    blending: THREE.AdditiveBlending
+   })
+  );
+  arcGroup.add(arc);
  }
- const pg=new THREE.BufferGeometry();
- pg.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
- const particles=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffbd45,size:.035}));
+
+ // Soft outer glow
+ const glow = new THREE.Mesh(
+  new THREE.SphereGeometry(1.2, 40, 40),
+  new THREE.MeshBasicMaterial({
+   color: 0x168cff,
+   transparent: true,
+   opacity: 0.13,
+   blending: THREE.AdditiveBlending,
+   depthWrite: false
+  })
+ );
+ scene.add(glow);
+
+ // Floating blue-gold cosmic particles
+ const positions = [];
+ const particleColors = [];
+ for (let i = 0; i < 420; i++) {
+  const radius = 1.5 + Math.random() * 2.1;
+  const angle = Math.random() * Math.PI * 2;
+  positions.push(
+   Math.cos(angle) * radius,
+   (Math.random() - 0.5) * 4.2,
+   Math.sin(angle) * radius * 0.55
+  );
+  const gold = Math.random() > 0.72;
+  particleColors.push(gold ? 1 : 0.25, gold ? 0.72 : 0.68, gold ? 0.28 : 1);
+ }
+
+ const pg = new THREE.BufferGeometry();
+ pg.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+ pg.setAttribute("color", new THREE.Float32BufferAttribute(particleColors, 3));
+
+ const particles = new THREE.Points(
+  pg,
+  new THREE.PointsMaterial({
+   size: 0.035,
+   vertexColors: true,
+   transparent: true,
+   opacity: 0.9,
+   blending: THREE.AdditiveBlending,
+   depthWrite: false
+  })
+ );
  scene.add(particles);
 
- const light=new THREE.PointLight(0xffa020,4);
- light.position.set(2,3,4);
+ const light = new THREE.PointLight(0x399dff, 3.2);
+ light.position.set(2, 2, 4);
  scene.add(light);
- scene.add(new THREE.AmbientLight(0xffffff,.8));
+ scene.add(new THREE.PointLight(0xffc15a, 1.5, 8));
+ scene.add(new THREE.AmbientLight(0xffffff, 0.75));
 
  function resize(){
   const w=Math.max(box.clientWidth,1),h=Math.max(box.clientHeight,1);
@@ -942,19 +920,23 @@ const positions=[];
 
   particles.rotation.y += 0.0008;
 
-  gada.rotation.y = Math.sin(t * 0.45) * 0.10;
-  gada.position.y = Math.sin(t * 1.1) * 0.035;
+  reactor.rotation.y = Math.sin(t * 0.3) * 0.12;
+  reactor.position.y = Math.sin(t * 0.9) * 0.045;
 
-  rings.rotation.y += 0.009;
-  rings.rotation.z += 0.004;
+  core.rotation.y += 0.006;
+  core.rotation.x += 0.003;
+  coreWire.rotation.y -= 0.002;
+  nucleus.scale.setScalar(0.92 + (Math.sin(t * 2.4) + 1) * 0.07);
 
-  aura.material.opacity =
-   0.12 + (Math.sin(t * 3) + 1) * 0.055;
+  orbits.rotation.y += 0.004;
+  orbits.rotation.z += 0.0015;
+  arcGroup.rotation.y -= 0.003;
 
-  radiation.rotation.y += 0.003;
+  glow.material.opacity =
+   0.09 + (Math.sin(t * 2.2) + 1) * 0.035;
 
-core.rotation.y += 0.006;
-core.rotation.x += 0.003;
+  particles.rotation.y += 0.0012;
+  particles.rotation.x += 0.0003;
 
 renderer.render(scene,camera);
  }
