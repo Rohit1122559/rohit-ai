@@ -1171,60 +1171,6 @@ document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="E
  reactor.add(nucleus);
 
  // Blue and gold orbital rings
- const orbits = new THREE.Group();
- scene.add(orbits);
-
- const orbitSpecs = [
-  [1.35, 0.018, 0x39bfff, 0.42, 0.15],
-  [1.58, 0.012, 0xffcf65, 1.08, 0.62],
-  [1.82, 0.010, 0x168cff, 1.72, 0.28],
-  [2.02, 0.009, 0xffb94d, 0.72, 1.12]
- ];
-
- orbitSpecs.forEach((spec) => {
-  const ring = new THREE.Mesh(
-   new THREE.TorusGeometry(spec[0], spec[1], 12, 160),
-   new THREE.MeshBasicMaterial({
-    color: spec[2],
-    transparent: true,
-    opacity: 0.78,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false
-   })
-  );
-  ring.rotation.x = spec[3];
-  ring.rotation.y = spec[4];
-  orbits.add(ring);
- });
-
- // Curved energy streams around the reactor
- const arcGroup = new THREE.Group();
- reactor.add(arcGroup);
-
- for (let i = 0; i < 3; i++) {
-  const points = [];
-  for (let j = 0; j <= 32; j++) {
-   const angle = (j / 32) * Math.PI * 2;
-   const radius = 1.02 + i * 0.09;
-   points.push(new THREE.Vector3(
-    Math.cos(angle) * radius,
-    Math.sin(angle * 1.5 + i) * 0.22,
-    Math.sin(angle) * radius * 0.55
-   ));
-  }
-  const curve = new THREE.CatmullRomCurve3(points);
-  const arc = new THREE.Mesh(
-   new THREE.TubeGeometry(curve, 96, 0.009, 6, false),
-   new THREE.MeshBasicMaterial({
-    color: i === 1 ? 0xffd36a : 0x55caff,
-    transparent: true,
-    opacity: 0.82,
-    blending: THREE.AdditiveBlending
-   })
-  );
-  arcGroup.add(arc);
- }
-
  // Soft outer glow
  const glow = new THREE.Mesh(
   new THREE.SphereGeometry(1.2, 40, 40),
@@ -1302,9 +1248,6 @@ document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="E
   coreWire.rotation.y -= 0.002;
   nucleus.scale.setScalar(0.92 + (Math.sin(t * 2.4) + 1) * 0.07);
 
-  orbits.rotation.y += 0.004;
-  orbits.rotation.z += 0.0015;
-  arcGroup.rotation.y -= 0.003;
 
   glow.material.opacity =
    0.09 + (Math.sin(t * 2.2) + 1) * 0.035;
