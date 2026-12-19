@@ -1010,11 +1010,17 @@ function getFriendlyVoice(lang){
   v.lang.toLowerCase().startsWith(target)
  );
 
- return preferred.find(v =>
-  /female|woman|zira|samantha|google/i.test(v.name)
- ) || preferred[0] || null;
-}
+ const maleNames = /male|david|daniel|george|james|oliver|arthur|ryan|guy|alex/i;
 
+ const ranked = preferred.map(v => {
+  let score = 0;
+  if(maleNames.test(v.name)) score += 3;
+  if(target === "en" && v.lang.toLowerCase() === "en-gb") score += 5;
+  return {voice:v, score};
+ }).sort((a,b) => b.score-a.score);
+
+ return ranked[0]?.voice || preferred[0] || null;
+}
 speechSynthesis.onvoiceschanged = () => {
  activity("Voice options loaded.");
 };
@@ -1025,12 +1031,12 @@ function speak(){
  speechSynthesis.cancel();
 
  const isHindi=/[\\u0900-\\u097F]/.test(lastAnswer);
- const lang=isHindi?"hi-IN":"en-IN";
+ const lang=isHindi?"hi-IN":"en-GB";
 
  const s=new SpeechSynthesisUtterance(lastAnswer);
  s.lang=lang;
- s.rate=0.95;
- s.pitch=1.08;
+ s.rate=0.93;
+ s.pitch=0.92;
 
  const voice=getFriendlyVoice(lang);
  if(voice)s.voice=voice;
