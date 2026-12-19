@@ -14,6 +14,7 @@ import re
 import os
 import uuid
 from google import genai
+from pc_companion import plan_command
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "local-development-secret-change-me")
@@ -260,6 +261,9 @@ def ask():
         return jsonify({"answer": "Question is too long. Please keep it under 4000 characters."}), 413
 
     low = q.lower()
+    pc_plan = plan_command(q)
+    if pc_plan["action"] != "none":
+        return jsonify({"answer": pc_plan["message"], "pc_action": pc_plan["action"], "requires_confirmation": True})
     answer = ""
 
     if "session_id" not in session:

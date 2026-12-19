@@ -869,6 +869,40 @@ let recognition = null;
 let isSpeaking = false;
 let isRequesting = false;
 let voiceSessionId = 0;
+function handlePCConfirmation(action, approved){
+ const box=document.getElementById("messages");
+ const msg=document.createElement("div");
+ msg.className="chat-message ai";
+ msg.textContent=approved ? "Permission confirmed for "+action+". PC action is not connected yet." : "PC request cancelled.";
+ box.appendChild(msg);
+ box.scrollTop=box.scrollHeight;
+ activity(approved ? "Permission confirmed; no PC action executed." : "PC request cancelled.");
+}
+
+function showPCConfirmation(action, box){
+ const row=document.createElement("div");
+ row.className="chat-message ai";
+ const prompt=document.createElement("p");
+ prompt.textContent="Allow this PC request? ("+action+")";
+ const yes=document.createElement("button");
+ yes.type="button";
+ yes.textContent="Yes";
+ yes.addEventListener("click",()=>{
+  handlePCConfirmation(action,true);
+  row.remove();
+ });
+ const no=document.createElement("button");
+ no.type="button";
+ no.textContent="No";
+ no.addEventListener("click",()=>{
+  handlePCConfirmation(action,false);
+  row.remove();
+ });
+ row.append(prompt,yes,no);
+ box.appendChild(row);
+ box.scrollTop=box.scrollHeight;
+}
+
 function activity(text){
  document.getElementById("activity").innerText=text;
 }
@@ -912,6 +946,9 @@ async function ask(){
   const d=await r.json();
   lastAnswer=d.answer||"No answer received";
   thinking.textContent="ROHIT AI: "+lastAnswer;
+  if(d.pc_action && d.requires_confirmation){
+   showPCConfirmation(d.pc_action,box);
+  }
   activity("Response received successfully.");
   isRequesting=false;
 
