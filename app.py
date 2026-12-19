@@ -291,6 +291,10 @@ def ask():
 
     elif any(phrase in low for phrase in (
         "what do you remember about me",
+        "what do you remember about my studies",
+        "what are my studies",
+        "what am i studying",
+        "what do i study",
         "what do you know about me",
         "meri preferences",
         "mere baare mein kya yaad",
