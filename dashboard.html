@@ -773,72 +773,162 @@ core.visible = false;
 const face = new THREE.Group();
 scene.add(face);
 
-// Holographic face shape
-const head = new THREE.Mesh(
- new THREE.SphereGeometry(0.85, 40, 40),
- new THREE.MeshBasicMaterial({
-  color: 0x35eaff,
-  transparent: true,
-  opacity: 0.16,
-  wireframe: true
- })
-);
-head.scale.set(0.82, 1.15, 0.48);
-face.add(head);
 
-// Face inner glow
-const faceGlow = new THREE.Mesh(
- new THREE.SphereGeometry(0.72, 32, 32),
+// HUMAN-LIKE HOLOGRAPHIC FACE
+const faceShape = new THREE.Shape();
+
+faceShape.moveTo(0, 0.88);
+faceShape.bezierCurveTo(-0.38, 0.94, -0.67, 0.72, -0.68, 0.35);
+faceShape.bezierCurveTo(-0.72, -0.08, -0.53, -0.62, -0.20, -0.91);
+faceShape.bezierCurveTo(-0.08, -1.02, 0.08, -1.02, 0.20, -0.91);
+faceShape.bezierCurveTo(0.53, -0.62, 0.72, -0.08, 0.68, 0.35);
+faceShape.bezierCurveTo(0.67, 0.72, 0.38, 0.94, 0, 0.88);
+
+const faceMesh = new THREE.Mesh(
+ new THREE.ShapeGeometry(faceShape, 32),
  new THREE.MeshBasicMaterial({
-  color: 0x008cff,
+  color: 0x18cfff,
   transparent: true,
-  opacity: 0.10
+  opacity: 0.13,
+  side: THREE.DoubleSide
  })
 );
-faceGlow.scale.set(0.82, 1.12, 0.48);
+faceMesh.position.z = 0.12;
+face.add(faceMesh);
+
+// Face glowing outline
+const outlinePoints = [
+ new THREE.Vector3(0,0.88,0.15),
+ new THREE.Vector3(-0.48,0.78,0.15),
+ new THREE.Vector3(-0.68,0.35,0.15),
+ new THREE.Vector3(-0.62,-0.25,0.15),
+ new THREE.Vector3(-0.20,-0.91,0.15),
+ new THREE.Vector3(0,-0.98,0.15),
+ new THREE.Vector3(0.20,-0.91,0.15),
+ new THREE.Vector3(0.62,-0.25,0.15),
+ new THREE.Vector3(0.68,0.35,0.15),
+ new THREE.Vector3(0.48,0.78,0.15),
+ new THREE.Vector3(0,0.88,0.15)
+];
+
+const outlineCurve = new THREE.CatmullRomCurve3(outlinePoints);
+const outline = new THREE.Mesh(
+ new THREE.TubeGeometry(outlineCurve, 100, 0.012, 8, false),
+ new THREE.MeshBasicMaterial({color:0x55efff})
+);
+face.add(outline);
+
+// Soft holographic face glow
+const faceGlow = new THREE.Mesh(
+ new THREE.SphereGeometry(0.68,32,32),
+ new THREE.MeshBasicMaterial({
+  color:0x008cff,
+  transparent:true,
+  opacity:0.07
+ })
+);
+faceGlow.scale.set(0.85,1.15,0.25);
+faceGlow.position.z = 0.05;
 face.add(faceGlow);
 
-// Glowing eyes
+// Eyes and pupils
+const eyeMeshes = [];
+
 function makeEye(x) {
  const eye = new THREE.Mesh(
-  new THREE.SphereGeometry(0.105, 24, 24),
-  new THREE.MeshBasicMaterial({color: 0x8fffff})
+  new THREE.SphereGeometry(0.105,24,24),
+  new THREE.MeshBasicMaterial({color:0x9fffff})
  );
- eye.position.set(x, 0.20, 0.39);
- eye.scale.set(1.35, 0.55, 0.5);
+ eye.position.set(x,0.20,0.27);
+ eye.scale.set(1.45,0.52,0.45);
  face.add(eye);
+ eyeMeshes.push(eye);
 
  const pupil = new THREE.Mesh(
-  new THREE.SphereGeometry(0.045, 16, 16),
-  new THREE.MeshBasicMaterial({color: 0xffffff})
+  new THREE.SphereGeometry(0.042,16,16),
+  new THREE.MeshBasicMaterial({color:0xffffff})
  );
- pupil.position.set(x, 0.20, 0.44);
+ pupil.position.set(x,0.20,0.32);
  face.add(pupil);
+
+ // Eyebrow
+ const browCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(x-0.13,0.34,0.26),
+  new THREE.Vector3(x,0.40,0.29),
+  new THREE.Vector3(x+0.13,0.34,0.26)
+ ]);
+ const brow = new THREE.Mesh(
+  new THREE.TubeGeometry(browCurve,20,0.014,8,false),
+  new THREE.MeshBasicMaterial({color:0x39dfff})
+ );
+ face.add(brow);
 }
+
 makeEye(-0.25);
 makeEye(0.25);
 
-// Nose
+// Nose bridge and tip
+const noseCurve = new THREE.CatmullRomCurve3([
+ new THREE.Vector3(0,0.12,0.25),
+ new THREE.Vector3(-0.025,-0.03,0.31),
+ new THREE.Vector3(0,-0.13,0.34)
+]);
 const nose = new THREE.Mesh(
- new THREE.SphereGeometry(0.055, 16, 16),
- new THREE.MeshBasicMaterial({color: 0x55ddff})
+ new THREE.TubeGeometry(noseCurve,20,0.018,8,false),
+ new THREE.MeshBasicMaterial({color:0x55ddff})
 );
-nose.position.set(0, -0.02, 0.42);
-nose.scale.set(0.65, 1.5, 0.6);
 face.add(nose);
 
-// Glowing mouth
+// Natural curved holographic mouth
 const mouthCurve = new THREE.CatmullRomCurve3([
- new THREE.Vector3(-0.19,-0.30,0.40),
- new THREE.Vector3(-0.09,-0.35,0.43),
- new THREE.Vector3(0.09,-0.35,0.43),
- new THREE.Vector3(0.19,-0.30,0.40)
+ new THREE.Vector3(-0.18,-0.38,0.27),
+ new THREE.Vector3(-0.09,-0.43,0.30),
+ new THREE.Vector3(0,-0.44,0.31),
+ new THREE.Vector3(0.09,-0.43,0.30),
+ new THREE.Vector3(0.18,-0.38,0.27)
 ]);
 const mouth = new THREE.Mesh(
- new THREE.TubeGeometry(mouthCurve, 24, 0.012, 8, false),
- new THREE.MeshBasicMaterial({color: 0x8fffff})
+ new THREE.TubeGeometry(mouthCurve,32,0.014,8,false),
+ new THREE.MeshBasicMaterial({color:0x9fffff})
 );
 face.add(mouth);
+
+// Holographic hair cap
+const hairPoints = [];
+for(let i=0;i<=24;i++){
+ const a = Math.PI + (Math.PI*i/24);
+ hairPoints.push(new THREE.Vector3(
+  Math.cos(a)*0.69,
+  0.48 + Math.sin(a)*0.53,
+  0.20
+ ));
+}
+const hairCurve = new THREE.CatmullRomCurve3(hairPoints);
+const hair = new THREE.Mesh(
+ new THREE.TubeGeometry(hairCurve,80,0.018,8,false),
+ new THREE.MeshBasicMaterial({color:0x25cfff})
+);
+face.add(hair);
+
+// Flowing holographic hair strands
+for(let i=0;i<9;i++){
+ const x = -0.58 + i*0.145;
+ const strandCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(x*0.72,0.78,0.18),
+  new THREE.Vector3(x,0.48,0.20),
+  new THREE.Vector3(x*1.12,0.05,0.18),
+  new THREE.Vector3(x*1.18,-0.34,0.14)
+ ]);
+ const strand = new THREE.Mesh(
+  new THREE.TubeGeometry(strandCurve,32,0.007,6,false),
+  new THREE.MeshBasicMaterial({
+   color:i%2 ? 0x168cff : 0x72f5ff,
+   transparent:true,
+   opacity:0.8
+  })
+ );
+ face.add(strand);
+}
 
 // Rotating holographic rings
 const rings = new THREE.Group();
