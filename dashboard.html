@@ -1223,16 +1223,18 @@ function getFriendlyVoice(lang){
   v.lang.toLowerCase().startsWith(target)
  );
 
- const maleNames = /male|david|daniel|george|james|oliver|arthur|ryan|guy|alex/i;
+ const maleNames = /male|david|daniel|george|james|oliver|arthur|ryan|guy|alex|ravi|hemant|madhur|rishi|amit|arjun|aarav/i;
+ const femaleNames = /female|zira|samantha|susan|karen|heera|priya|neerja|swara/i;
 
  const ranked = preferred.map(v => {
   let score = 0;
-  if(maleNames.test(v.name)) score += 3;
-  if(target === "en" && v.lang.toLowerCase() === "en-gb") score += 5;
+  if(maleNames.test(v.name)) score += 20;
+  if(femaleNames.test(v.name)) score -= 20;
+  if(target === "en" && /en-gb/i.test(v.lang)) score += 3;
   return {voice:v, score};
  }).sort((a,b) => b.score-a.score);
 
- return ranked[0]?.voice || preferred[0] || null;
+ return ranked[0]?.voice || null;
 }
 speechSynthesis.onvoiceschanged = () => {
  populateVoiceOptions();
@@ -1251,8 +1253,8 @@ function speak(){
 
  const s=new SpeechSynthesisUtterance(lastAnswer);
  s.lang=lang;
- s.rate=0.93;
- s.pitch=0.92;
+ s.rate=0.90;
+ s.pitch=0.78;
 
  const output=document.getElementById("voiceOutput");
  const voices=speechSynthesis.getVoices();
