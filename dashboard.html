@@ -1479,110 +1479,135 @@ document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="E
 (function(){
  const box=document.getElementById("three-container");
  if(!box||!window.THREE)return;
+
  const scene=new THREE.Scene();
  const camera=new THREE.PerspectiveCamera(45,1,.1,100);
  camera.position.z=5.5;
- const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+
+ const renderer=new THREE.WebGLRenderer({
+  alpha:true,
+  antialias:true
+ });
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
  box.appendChild(renderer.domElement);
 
+ // ROHIT AI SOLAR CORE
+ const sun=new THREE.Group();
+ scene.add(sun);
 
-
-
- // ROHIT AI COSMIC ENERGY REACTOR
- const reactor = new THREE.Group();
- scene.add(reactor);
-
- // Floating central plasma sphere
- const core = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(0.88, 5),
+ // Golden Sun surface
+ const surface=new THREE.Mesh(
+  new THREE.SphereGeometry(0.92,96,96),
   new THREE.MeshStandardMaterial({
-   color: 0x168cff,
-   metalness: 0.55,
-   roughness: 0.2,
-   emissive: 0x0756c9,
-   emissiveIntensity: 1.8
+   color:0xffa51e,
+   emissive:0xff6500,
+   emissiveIntensity:1.7,
+   roughness:0.65,
+   metalness:0.05
   })
  );
- reactor.add(core);
+ sun.add(surface);
 
- // Fine energy grid around the sphere
- const coreWire = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(0.94, 2),
+ // Bright inner solar glow
+ const inner=new THREE.Mesh(
+  new THREE.SphereGeometry(0.78,64,64),
   new THREE.MeshBasicMaterial({
-   color: 0x75dfff,
-   wireframe: true,
-   transparent: true,
-   opacity: 0.22
+   color:0xffd34e,
+   transparent:true,
+   opacity:0.30,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
   })
  );
- reactor.add(coreWire);
+ sun.add(inner);
 
- // Golden inner energy nucleus
- const nucleus = new THREE.Mesh(
-  new THREE.SphereGeometry(0.27, 32, 32),
+ // Soft outer corona - no orbital rings
+ const corona=new THREE.Mesh(
+  new THREE.SphereGeometry(1.20,64,64),
   new THREE.MeshBasicMaterial({
-   color: 0xffd36a,
-   transparent: true,
-   opacity: 0.72
+   color:0xff8a16,
+   transparent:true,
+   opacity:0.16,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
   })
  );
- reactor.add(nucleus);
+ sun.add(corona);
 
- // Blue and gold orbital rings
- // Soft outer glow
- const glow = new THREE.Mesh(
-  new THREE.SphereGeometry(1.2, 40, 40),
+ const halo=new THREE.Mesh(
+  new THREE.SphereGeometry(1.48,48,48),
   new THREE.MeshBasicMaterial({
-   color: 0x168cff,
-   transparent: true,
-   opacity: 0.13,
-   blending: THREE.AdditiveBlending,
-   depthWrite: false
+   color:0xffb52e,
+   transparent:true,
+   opacity:0.055,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
   })
  );
- scene.add(glow);
+ sun.add(halo);
 
- // Floating blue-gold cosmic particles
- const positions = [];
- const particleColors = [];
- for (let i = 0; i < 420; i++) {
-  const radius = 1.5 + Math.random() * 2.1;
-  const angle = Math.random() * Math.PI * 2;
-  positions.push(
-   Math.cos(angle) * radius,
-   (Math.random() - 0.5) * 4.2,
-   Math.sin(angle) * radius * 0.55
+ // Floating blue and golden cosmic particles
+ const positions=[];
+ const colors=[];
+ const particleData=[];
+
+ for(let i=0;i<850;i++){
+  const radius=1.45+Math.random()*2.8;
+  const theta=Math.random()*Math.PI*2;
+  const phi=Math.acos(2*Math.random()-1);
+
+  const x=radius*Math.sin(phi)*Math.cos(theta);
+  const y=radius*Math.cos(phi);
+  const z=radius*Math.sin(phi)*Math.sin(theta);
+
+  positions.push(x,y,z);
+  particleData.push({x,y,z,speed:0.0005+Math.random()*0.0015});
+
+  const gold=Math.random()>0.48;
+  colors.push(
+   gold?1:0.25,
+   gold?0.68:0.72,
+   gold?0.20:1
   );
-  const gold = Math.random() > 0.72;
-  particleColors.push(gold ? 1 : 0.25, gold ? 0.72 : 0.68, gold ? 0.28 : 1);
  }
 
- const pg = new THREE.BufferGeometry();
- pg.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
- pg.setAttribute("color", new THREE.Float32BufferAttribute(particleColors, 3));
+ const particleGeometry=new THREE.BufferGeometry();
+ particleGeometry.setAttribute(
+  "position",
+  new THREE.Float32BufferAttribute(positions,3)
+ );
+ particleGeometry.setAttribute(
+  "color",
+  new THREE.Float32BufferAttribute(colors,3)
+ );
 
- const particles = new THREE.Points(
-  pg,
+ const particles=new THREE.Points(
+  particleGeometry,
   new THREE.PointsMaterial({
-   size: 0.035,
-   vertexColors: true,
-   transparent: true,
-   opacity: 0.9,
-   blending: THREE.AdditiveBlending,
-   depthWrite: false
+   size:0.035,
+   vertexColors:true,
+   transparent:true,
+   opacity:0.9,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
   })
  );
  scene.add(particles);
 
- const light = new THREE.PointLight(0x399dff, 3.2);
- light.position.set(2, 2, 4);
- scene.add(light);
- scene.add(new THREE.PointLight(0xffc15a, 1.5, 8));
- scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+ // Solar lighting
+ scene.add(new THREE.AmbientLight(0xffffff,0.55));
+
+ const sunLight=new THREE.PointLight(0xffa52b,3.5,12);
+ sunLight.position.set(0,0,2);
+ scene.add(sunLight);
+
+ const blueLight=new THREE.PointLight(0x168cff,1.4,10);
+ blueLight.position.set(-3,2,3);
+ scene.add(blueLight);
 
  function resize(){
-  const w=Math.max(box.clientWidth,1),h=Math.max(box.clientHeight,1);
+  const w=Math.max(box.clientWidth,1);
+  const h=Math.max(box.clientHeight,1);
   renderer.setSize(w,h);
   camera.aspect=w/h;
   camera.updateProjectionMatrix();
@@ -1590,32 +1615,30 @@ document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="E
  resize();
  window.addEventListener("resize",resize);
 
- const clock = new THREE.Clock();
+ const clock=new THREE.Clock();
 
  function animate(){
   requestAnimationFrame(animate);
+  const t=clock.getElapsedTime();
 
-  const t = clock.getElapsedTime();
+  // Slowly rotating Sun
+  sun.rotation.y+=0.0025;
+  sun.rotation.x=Math.sin(t*0.25)*0.035;
 
-  particles.rotation.y += 0.0008;
+  // Natural solar breathing glow
+  const pulse=0.5+0.5*Math.sin(t*2.2);
+  corona.scale.setScalar(1+pulse*0.055);
+  halo.scale.setScalar(1+pulse*0.09);
+  corona.material.opacity=0.12+pulse*0.08;
+  halo.material.opacity=0.035+pulse*0.035;
 
-  reactor.rotation.y = Math.sin(t * 0.3) * 0.12;
-  reactor.position.y = Math.sin(t * 0.9) * 0.045;
+  // Moving cosmic particles
+  particles.rotation.y+=0.0010;
+  particles.rotation.x+=0.00025;
 
-  core.rotation.y += 0.006;
-  core.rotation.x += 0.003;
-  coreWire.rotation.y -= 0.002;
-  nucleus.scale.setScalar(0.92 + (Math.sin(t * 2.4) + 1) * 0.07);
-
-
-  glow.material.opacity =
-   0.09 + (Math.sin(t * 2.2) + 1) * 0.035;
-
-  particles.rotation.y += 0.0012;
-  particles.rotation.x += 0.0003;
-
-renderer.render(scene,camera);
+  renderer.render(scene,camera);
  }
+
  animate();
 })();
 </script>
