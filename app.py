@@ -454,5 +454,11 @@ def your_world():
     except Exception:
         app.logger.exception("Your World request failed")
         return jsonify({"updates": "Updates abhi load nahi ho paaye."}), 500
+
+
+# ROHIT PROFESSIONAL FEATURES
+from rohit_professional import professional_bp
+app.register_blueprint(professional_bp)
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

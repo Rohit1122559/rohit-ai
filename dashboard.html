@@ -6,924 +6,61 @@
 <meta name="theme-color" content="#050914">
 <title>ROHIT AI | Personal AI System</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<style>
-*{box-sizing:border-box}
-:root{--bg:#050914;--panel:#0b1728;--line:#193b58;--cyan:#51dcff;--muted:#83a8c1}
-body{margin:0;background:radial-gradient(ellipse at 50% 20%,#102b48 0%,#050914 65%);color:#eaf7ff;font-family:Arial,sans-serif;min-height:100vh}
-button{cursor:pointer;font:inherit}
-.app{min-height:100vh;display:grid;grid-template-columns:220px minmax(0,1fr) 250px;gap:14px;padding:14px;max-width:1700px;margin:auto}
-.panel{background:linear-gradient(145deg,rgba(13,30,51,.96),rgba(6,17,32,.96));border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 12px 40px #0005;min-width:0}
-.brand{font-size:25px;font-weight:800;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 18px #00cfff66}
-.small{font-size:10px;letter-spacing:1.5px;color:var(--muted)}
-.nav{display:grid;gap:9px;margin-top:30px}
-.nav button,.tool{background:#10243a;color:#c8edff;border:1px solid #214867;border-radius:12px;padding:13px;text-align:left;transition:.2s}
-.nav button:hover,.nav button.active,.tool:hover{background:#123d59;border-color:var(--cyan);box-shadow:0 0 15px #00cfff22}
-.side-title{font-size:11px;color:#7198b5;letter-spacing:2px;margin:30px 0 12px}
-.status{color:#70ffc5;font-size:11px}
-.dot{display:inline-block;width:7px;height:7px;background:#70ffc5;border-radius:50%;box-shadow:0 0 10px #70ffc5;margin-right:6px}
-.stat-card{background:#0a1c30;border:1px solid #1a3b56;padding:12px;border-radius:12px;margin-top:10px}
-.stat-card strong{display:block;color:var(--cyan);font-size:18px;margin-top:5px}
-.center{display:flex;flex-direction:column;text-align:center;min-height:calc(100vh - 28px)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:5px 2px 15px;border-bottom:1px solid #19334c}
-.top strong{letter-spacing:1.5px;font-size:13px}
-.pill{font-size:10px;color:#70ffc5;border:1px solid #28634f;padding:7px 10px;border-radius:30px;white-space:nowrap}
-.hero{flex:1;min-height:360px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;width:300px;height:300px;border-radius:50%;background:#008dff12;filter:blur(50px)}
-#three-container{width:300px;height:300px;max-width:100%;position:relative;z-index:1}
-#three-container canvas{width:100%;height:100%;display:block}
-.hero h1{font-size:25px;letter-spacing:5px;color:var(--cyan);margin:4px 0;text-shadow:0 0 20px #00cfff55}
-.hero p{color:#88a9c2;font-size:12px;letter-spacing:1px}
-.start{background:linear-gradient(110deg,#087da9,#0755a0);color:white;border:1px solid #3acfff;border-radius:30px;padding:12px 28px;margin-top:10px;box-shadow:0 0 22px #008cff33}
-.section-label{text-align:left;color:#7198b5;font-size:10px;letter-spacing:2px;margin:10px 0}
-.messages{height:155px;overflow:auto;background:#071321;border:1px solid #193b58;border-radius:15px;padding:14px;text-align:left;white-space:pre-wrap;line-height:1.6;color:#d9efff;font-size:14px}
-.controls{display:flex;gap:8px;margin-top:10px}
-input{min-width:0;flex:1;background:#101f33;color:white;border:1px solid #245171;border-radius:13px;padding:14px;outline:none}
-input:focus,textarea:focus{border-color:var(--cyan)}
-.controls button{background:#087da9;color:white;border:0;border-radius:12px;padding:10px 16px}
-.controls button:hover{background:#079dcc}
-.right h3{color:var(--cyan);font-size:12px;letter-spacing:1.5px;margin:7px 0 15px}
-.tool{display:block;width:100%;margin:9px 0;text-align:center;font-size:12px}
-.note{width:100%;height:145px;background:#101f33;color:white;border:1px solid #245171;border-radius:12px;padding:12px;resize:vertical;font:inherit;font-size:13px}
-.activity{font-size:12px;color:#9bb8ce;line-height:1.8}
-.footer{text-align:center;color:#58768f;font-size:10px;padding-top:12px}
-@media(max-width:950px){.app{grid-template-columns:180px minmax(0,1fr)}.right{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right h3{margin-top:5px}}
-@media(max-width:650px){
-.app{display:flex;flex-direction:column;padding:8px;gap:9px}
-.panel{padding:13px;border-radius:16px}
-.left{order:1}.center{order:2;min-height:700px}.right{order:3;display:block}
-.brand{font-size:21px}
-.nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:15px}
-.nav button{padding:10px 2px;text-align:center;font-size:10px}
-.side-title{margin:14px 0 7px}
-.left .stat-card{display:none}
-.hero{min-height:520px;gap:5px}
-.virtual-girl{width:145px;height:175px}
-#three-container{width:210px;height:210px}
-.hero h1{font-size:21px;letter-spacing:3px}
-.messages{height:155px;font-size:13px}
-.controls{gap:5px}
-.controls button{padding:10px 12px}
-.top strong{font-size:11px}
-.pill{font-size:9px;padding:6px}
-}
 
-/* ROHIT AI VOICE PULSE */
-#three-container {
- transition: filter .3s ease;
-}
-body.ai-speaking #three-container {
- animation: rohitCorePulse 1.2s ease-in-out infinite;
- filter: drop-shadow(0 0 12px #00aaff)
-         drop-shadow(0 0 28px #007bff);
-}
-body.ai-speaking #three-container canvas {
- filter: brightness(1.4) saturate(1.5);
-}
-@keyframes rohitCorePulse {
- 0%,100% { transform: scale(1); }
- 50% { transform: scale(1.055); }
-}
-
-
-
-/* ROHIT AI IMAGE CHARACTER */
-.virtual-girl {
-  width: 260px;
-  height: 330px;
-  margin: 0 auto 8px;
-  overflow: hidden;
-  border-radius: 24px;
-  border: 1px solid #25cfff88;
-  box-shadow: 0 0 28px #008cff66;
-  animation: girlFloat 3s ease-in-out infinite;
-  position: relative;
-  z-index: 2;
-}
-
-.virtual-girl img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  display: block;
-}
-
-@keyframes girlFloat {
-  0%,100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
-}
-
-
-
-/* HYBRID HOME EXPERIENCE */
-.daily-grid {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:12px;
-  margin:18px 0 8px;
-  text-align:left;
-}
-.daily-card {
-  background:linear-gradient(135deg,#102b45,#09182b);
-  border:1px solid #245171;
-  border-radius:16px;
-  padding:15px;
-  min-width:0;
-  transition:transform .2s,border-color .2s;
-}
-.daily-card:hover {
-  transform:translateY(-3px);
-  border-color:#51dcff;
-}
-.daily-card span {
-  color:#51dcff;
-  font-size:10px;
-  letter-spacing:1.2px;
-  font-weight:bold;
-}
-.daily-card h3 {
-  color:#eaf7ff;
-  font-size:15px;
-  margin:10px 0 6px;
-}
-.daily-card p {
-  color:#91aec5;
-  font-size:12px;
-  line-height:1.5;
-  margin:0;
-}
-.remote-card {
-  background:linear-gradient(135deg,#102b45,#10213b);
-}
-@media(max-width:650px) {
-  .daily-grid {
-    grid-template-columns:1fr 1fr;
-    gap:8px;
-    margin:12px 0;
-  }
-  .daily-card {
-    padding:11px;
-    border-radius:13px;
-  }
-  .daily-card h3 {font-size:13px}
-  .daily-card p {font-size:11px}
-  .nav {grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-
-
-/* ROHIT AI FULLSCREEN VIRTUAL WORLD */
-html,body{width:100%;height:100%;margin:0;overflow:hidden}
-.app{display:block;position:relative;width:100%;max-width:none;height:100vh;height:100dvh;min-height:0;margin:0;padding:0;overflow:hidden}
-.center{position:fixed;inset:0;min-height:0;height:100%;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden;z-index:1}
-.top{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:25}
-.daily-grid{display:none}
-.hero{position:fixed;inset:0;min-height:0;height:100%;display:block;pointer-events:none;z-index:1}
-.hero>*{pointer-events:auto}
-#three-container{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;z-index:0;pointer-events:none}
-#three-container canvas{width:100%;height:100%;display:block}
-.virtual-girl{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(28vw,280px);height:min(48vh,360px);margin:0;border:0;border-radius:0;box-shadow:none;overflow:visible}
-.virtual-girl img{width:100%;height:100%;object-fit:contain}
-.hero h1{position:absolute;left:50%;bottom:174px;transform:translateX(-50%)}
-.hero p{position:absolute;left:50%;bottom:150px;transform:translateX(-50%)}
-.hero .start{position:absolute;left:50%;bottom:108px;transform:translateX(-50%)}
-.section-label,.footer{display:none}
-.messages{position:fixed;z-index:20;left:50%;bottom:67px;transform:translateX(-50%);width:min(680px,calc(100vw - 32px));height:82px}
-.controls{position:fixed;z-index:21;left:50%;bottom:12px;transform:translateX(-50%);width:min(680px,calc(100vw - 32px))}
-.left,.right{position:fixed;z-index:30;top:76px;width:205px;max-height:calc(100dvh - 92px);overflow-y:auto;background:#071321dd}
-.left{left:12px}.right{right:12px}
-@media(max-width:650px){
-.left,.right{top:58px;width:40vw;max-height:34dvh;padding:9px}
-.left{left:6px}.right{right:6px}
-.virtual-girl{top:39%;width:42vw;height:34vh}
-.hero h1{font-size:18px;bottom:168px}
-.hero p{font-size:9px;bottom:148px}
-.hero .start{bottom:110px}
-.messages{bottom:62px;height:70px;width:calc(100vw - 20px)}
-.controls{bottom:8px;width:calc(100vw - 20px)}
-}
-
-
-
-
-/* ROHIT AI HOLOGRAM CHARACTER */
-.virtual-girl {
-    display: block !important;
-    position: absolute;
-    left: 50%;
-    top: 43%;
-    transform: translate(-50%, -50%);
-    width: min(58vw, 480px);
-    height: 70vh;
-    margin: 0;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    background: transparent;
-    overflow: visible;
-    z-index: 2;
-    pointer-events: none;
-}
-.virtual-girl img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
-@media(max-width:650px) {
-    .virtual-girl {
-        top: 40%;
-        width: 70vw;
-        height: 58vh;
-    }
-}
-
-/* CHATGPT STYLE CONVERSATION */
-.messages {
-    height: min(42vh, 360px) !important;
-    overflow-y: auto !important;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    white-space: normal !important;
-    padding: 16px !important;
-    text-align: left;
-    background: #071321eF;
-    backdrop-filter: blur(12px);
-}
-.chat-message {
-    max-width: 88%;
-    padding: 12px 15px;
-    border-radius: 15px;
-    line-height: 1.6;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-}
-.chat-message.user {
-    align-self: flex-end;
-    background: #07558a;
-    color: white;
-    border: 1px solid #168cff;
-}
-.chat-message.ai {
-    align-self: flex-start;
-    background: #10243a;
-    color: #d9efff;
-    border: 1px solid #214867;
-}
-@media(max-width:650px) {
-    .messages {
-        height: 34vh !important;
-        bottom: 62px;
-        width: calc(100vw - 20px);
-    }
-}
-
-/* LIVE HOLOGRAM CHARACTER LAYOUT */
-.virtual-girl {
-  left: 42% !important;
-  top: 43% !important;
-  width: min(38vw, 420px) !important;
-  height: 65vh !important;
-  filter: drop-shadow(0 0 12px #00cfff)
-          drop-shadow(0 0 28px #007bff);
-  animation: hologramFloat 4s ease-in-out infinite;
-}
-.virtual-portrait {
-  position: absolute;
-  right: 23%;
-  top: 42%;
-  transform: translateY(-50%);
-  width: min(19vw, 250px);
-  height: 46vh;
-  overflow: hidden;
-  border: 2px solid #00cfff;
-  border-radius: 18px;
-  background: #03112b;
-  box-shadow: 0 0 15px #00cfff,
-              0 0 35px #006dff,
-              inset 0 0 25px #008cff55;
-  z-index: 4;
-  animation: portraitGlow 2.5s ease-in-out infinite alternate;
-}
-.virtual-portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  filter: drop-shadow(0 0 12px #00cfff);
-}
-@keyframes hologramFloat {
-  0%,100% { margin-top: 0; }
-  50% { margin-top: -12px; }
-}
-@keyframes portraitGlow {
-  from { box-shadow: 0 0 12px #00cfff, 0 0 22px #006dff; }
-  to { box-shadow: 0 0 24px #00eaff, 0 0 42px #007bff; }
-}
-@media(max-width:650px) {
-  .virtual-portrait { display: none; }
-  .virtual-girl {
-    left: 50% !important;
-    width: 70vw !important;
-    height: 52vh !important;
-  }
-}
-
-
-/* REFERENCE DESIGN - ROHIT AI */
-html,body {
-  width:100%;
-  min-height:100%;
-  height:auto;
-  overflow-x:hidden;
-  overflow-y:auto;
-}
-.app {
-  display:grid !important;
-  grid-template-columns:220px minmax(0,1fr) 260px !important;
-  gap:12px !important;
-  width:100%;
-  max-width:1800px !important;
-  min-height:100vh;
-  height:auto !important;
-  margin:auto;
-  padding:12px !important;
-  overflow:visible !important;
-}
-.left,.right {
-  position:relative !important;
-  inset:auto !important;
-  top:auto !important;
-  right:auto !important;
-  left:auto !important;
-  width:auto !important;
-  max-height:none !important;
-  overflow-y:auto;
-  z-index:5;
-}
-.center {
-  position:relative !important;
-  inset:auto !important;
-  height:auto !important;
-  min-height:calc(100vh - 24px) !important;
-  padding:15px !important;
-  border:1px solid #087dbb;
-  border-radius:20px;
-  background:linear-gradient(180deg,#06172aee,#020914f5);
-  overflow:hidden !important;
-  z-index:2;
-}
-.top {
-  position:relative !important;
-  inset:auto !important;
-  left:auto !important;
-  top:auto !important;
-  transform:none !important;
-  width:100%;
-  z-index:5;
-}
-.hero {
-  position:relative !important;
-  inset:auto !important;
-  display:block !important;
-  width:100%;
-  height:min(68vh,680px);
-  min-height:500px;
-  margin-top:12px;
-  overflow:hidden !important;
-  border:1px solid #087dbb55;
-  border-radius:18px;
-  background:radial-gradient(ellipse at 50% 55%,#063c6855,transparent 65%);
-  pointer-events:auto !important;
-}
-#three-container {
-  position:absolute !important;
-  inset:0 !important;
-  width:100% !important;
-  height:100% !important;
-  z-index:0 !important;
-  opacity:.8;
-}
-.virtual-girl {
-  display:block !important;
-  position:absolute !important;
-  left:36% !important;
-  top:48% !important;
-  transform:translate(-50%,-50%) !important;
-  width:min(48%,390px) !important;
-  height:88% !important;
-  margin:0 !important;
-  border:0 !important;
-  border-radius:0 !important;
-  box-shadow:none !important;
-  overflow:visible !important;
-  z-index:2 !important;
-}
-.virtual-girl img {
-  width:100%;
-  height:100%;
-  object-fit:contain !important;
-  object-position:center bottom !important;
-}
-.virtual-portrait {
-  display:block !important;
-  position:absolute !important;
-  right:3% !important;
-  top:45% !important;
-  transform:translateY(-50%) !important;
-  width:min(31%,245px) !important;
-  height:57% !important;
-  border:2px solid #00dfff;
-  border-radius:18px;
-  overflow:hidden !important;
-  z-index:3 !important;
-  box-shadow:0 0 18px #00cfff,0 0 38px #007bff;
-}
-.virtual-portrait img {
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  object-position:center 20%;
-}
-.hero:after {
-  content:"";
-  position:absolute;
-  left:15%;
-  bottom:9%;
-  width:70%;
-  height:12%;
-  border:5px solid #00cfff;
-  border-radius:50%;
-  box-shadow:0 0 18px #00cfff,0 0 45px #007bff,inset 0 0 20px #00cfff;
-  transform:perspective(180px) rotateX(18deg);
-  z-index:1;
-  pointer-events:none;
-}
-.hero h1 {
-  bottom:5px !important;
-  z-index:4;
-  font-size:20px !important;
-}
-.hero p {
-  bottom:-15px !important;
-  z-index:4;
-}
-.hero .start {
-  display:none;
-}
-.messages {
-  position:relative !important;
-  inset:auto !important;
-  transform:none !important;
-  width:100% !important;
-  height:100px !important;
-  margin-top:12px;
-}
-.controls {
-  position:relative !important;
-  inset:auto !important;
-  transform:none !important;
-  width:100% !important;
-  margin-top:8px;
-}
-.section-label,.footer {
-  display:block !important;
-}
-.right h3 {
-  margin-top:12px;
-}
-@media(max-width:900px) {
-  .app {
-    grid-template-columns:170px minmax(0,1fr) !important;
-  }
-  .right {
-    grid-column:1/-1;
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:12px;
-  }
-}
-@media(max-width:650px) {
-  .app {
-    display:flex !important;
-    flex-direction:column !important;
-    padding:8px !important;
-  }
-  .left {order:1}
-  .center {order:2;min-height:650px !important}
-  .right {order:3;display:block}
-  .nav {grid-template-columns:repeat(4,minmax(0,1fr))}
-  .hero {height:470px;min-height:470px}
-  .virtual-girl {
-    left:43% !important;
-    width:65% !important;
-    height:78% !important;
-  }
-  .virtual-portrait {display:none !important}
-  .hero:after {width:85%;left:7%;bottom:9%}
-  .messages {height:90px !important}
-}
-
-
-
-/* ROHIT AI DASHBOARD 2.0 */
-:root {
-  --cyan: #55e5ff;
-  --line: rgba(65,190,255,.30);
-}
-
-.panel {
-  background: linear-gradient(145deg,
-    rgba(9,28,49,.88),
-    rgba(4,13,28,.88));
-  border-color: var(--line);
-  box-shadow: 0 10px 40px rgba(0,130,255,.10),
-              inset 0 0 25px rgba(0,160,255,.035);
-  backdrop-filter: blur(16px);
-}
-
-.nav button, .tool {
-  border-color: rgba(75,190,255,.25);
-  background: linear-gradient(110deg,
-    rgba(15,48,75,.92),
-    rgba(8,27,48,.92));
-}
-
-.nav button:hover, .nav button.active, .tool:hover {
-  border-color: var(--cyan);
-  box-shadow: 0 0 18px rgba(0,200,255,.20);
-}
-
-.brand {
-  text-shadow: 0 0 12px #00cfff,
-               0 0 28px #008cff88;
-}
-
-.top {
-  border-color: rgba(75,190,255,.22);
-}
-
-.pill {
-  box-shadow: 0 0 12px rgba(0,255,180,.12);
-}
-
-.hero h1 {
-  text-shadow: 0 0 12px #00cfff,
-               0 0 32px #007bff88;
-}
-
-.start {
-  box-shadow: 0 0 16px #008cff55;
-  transition: .25s ease;
-  pointer-events: auto;
-}
-
-.start:hover {
-  transform: scale(1.05);
-  box-shadow: 0 0 28px #00bfff88;
-}
-
-.messages {
-  background: rgba(4,14,29,.88);
-  border-color: rgba(65,190,255,.30);
-  backdrop-filter: blur(12px);
-}
-
-input, .note {
-  background: rgba(8,23,41,.95);
-  border-color: rgba(65,190,255,.30);
-}
-
-.controls button {
-  box-shadow: 0 0 12px rgba(0,160,255,.18);
-}
-
-.virtual-girl, .virtual-portrait {
-  display: none !important;
-}
-
-.left, .right {
-  z-index: 15;
-  background: linear-gradient(145deg,
-    rgba(8,26,46,.92),
-    rgba(4,13,27,.92));
-  border-color: rgba(65,190,255,.32);
-}
-
-@media(min-width:651px) {
-  .left {
-    left: 14px;
-    top: 70px;
-    width: min(230px,22vw);
-    max-height: calc(100dvh - 160px);
-    overflow-y: auto;
-  }
-  .right {
-    right: 14px;
-    top: 70px;
-    width: min(250px,23vw);
-    max-height: calc(100dvh - 160px);
-    overflow-y: auto;
-  }
-}
-
-@media(max-width:650px) {
-  .left, .right {
-    top: 58px;
-    width: calc(50vw - 12px);
-    max-height: 32dvh;
-    padding: 9px;
-    overflow-y: auto;
-  }
-  .left { left: 6px; }
-  .right { right: 6px; }
-  .brand { font-size: 17px; }
-  .nav { gap: 4px; }
-  .nav button { font-size: 9px; }
-  .right h3 { font-size: 10px; }
-  .note { height: 65px; }
-  .hero h1 { font-size: 18px; }
-  .start { padding: 9px 18px; }
-}
-
-
-
-/* ROHIT AI FINAL FULLSCREEN WORLD */
-html,body{width:100%!important;height:100%!important;margin:0!important;overflow:hidden!important}
-.app{display:block!important;position:relative!important;width:100%!important;max-width:none!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}
-.center{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:hidden!important;z-index:1!important}
-.hero{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;min-height:0!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;overflow:hidden!important;pointer-events:none!important}
-.hero>*{pointer-events:auto}
-#three-container{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;z-index:0!important;pointer-events:none!important}
-.virtual-girl,.virtual-girl img,.virtual-portrait{display:none!important}
-.hero:after{pointer-events:none!important}
-.hero h1{position:fixed!important;left:50%!important;bottom:168px!important;transform:translateX(-50%)!important;z-index:5!important}
-.hero p{position:fixed!important;left:50%!important;bottom:145px!important;transform:translateX(-50%)!important;z-index:5!important}
-.hero .start{position:fixed!important;left:50%!important;bottom:105px!important;transform:translateX(-50%)!important;z-index:5!important}
-.left,.right{position:fixed!important;top:76px!important;width:205px!important;max-height:calc(100dvh - 92px)!important;overflow-y:auto!important;z-index:30!important;background:#071321dd!important}
-.left{left:12px!important}.right{right:12px!important}
-.section-label,.footer{display:none!important}
-.messages{position:fixed!important;left:50%!important;bottom:67px!important;transform:translateX(-50%)!important;width:min(680px,calc(100vw - 32px))!important;height:82px!important;z-index:20!important}
-.controls{position:fixed!important;left:50%!important;bottom:12px!important;transform:translateX(-50%)!important;width:min(680px,calc(100vw - 32px))!important;z-index:21!important}
-@media(max-width:650px){
-.left,.right{top:58px!important;width:40vw!important;max-height:34dvh!important;padding:9px!important}
-.left{left:6px!important}.right{right:6px!important}
-.hero h1{font-size:18px!important;bottom:168px!important}
-.hero p{font-size:9px!important;bottom:148px!important}
-.hero .start{bottom:110px!important}
-.messages{bottom:62px!important;height:70px!important;width:calc(100vw - 20px)!important}
-.controls{bottom:8px!important;width:calc(100vw - 20px)!important}
-}
-
-/* ROHIT AI 3.0 COSMIC DASHBOARD */
-body {
-  background:
-    radial-gradient(ellipse at 50% 45%, #102b58 0%, #07152e 45%, #020611 100%) !important;
-  color: #eaf7ff;
-}
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background-image:
-    radial-gradient(2px 2px at 20% 30%, #ffffffaa 50%, transparent),
-    radial-gradient(2px 2px at 70% 20%, #55ddffaa 50%, transparent),
-    radial-gradient(1px 1px at 40% 80%, #ffffffaa 50%, transparent),
-    radial-gradient(2px 2px at 85% 65%, #55ddffaa 50%, transparent);
-  background-size: 220px 220px;
-  animation: cosmicStars 18s linear infinite;
-}
-
-@keyframes cosmicStars {
-  from { transform: translateY(0); }
-  to { transform: translateY(-100px); }
-}
-
-.panel {
-  background: #07172bdc !important;
-  border: 1px solid #20cfff55 !important;
-  box-shadow: 0 0 22px #008cff22;
-  border-radius: 18px;
-}
-
-.nav {
-  display: grid;
-  gap: 10px;
-}
-
-.nav button {
-  min-height: 44px;
-  border: 1px solid #25cfff44 !important;
-  border-radius: 12px;
-  background: #0b2545 !important;
-  color: #eaf7ff !important;
-  transition: .25s ease;
-}
-
-.nav button:hover,
-.nav button.active {
-  border-color: #35e5ff !important;
-  box-shadow: 0 0 16px #00bfff66;
-  transform: translateY(-2px);
-}
-
-.daily-card {
-  border: 1px solid #27cfff55 !important;
-  background: #0a1d35dd !important;
-  box-shadow: 0 0 14px #008cff22;
-}
-
-.rohit-radiation {
-  display: inline-block;
-  color: #ffe66d;
-  font-size: 38px;
-  text-shadow: 0 0 10px #ffb700, 0 0 25px #ff8c00;
-  animation: radiationPulse 2s ease-in-out infinite;
-  vertical-align: middle;
-}
-
-@keyframes radiationPulse {
-  50% {
-    transform: rotate(18deg) scale(1.15);
-    text-shadow: 0 0 20px #ffcc00, 0 0 35px #ff8800;
-  }
-}
-
-@media (max-width: 650px) {
-  .nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .nav button {
-    min-width: 0;
-    font-size: 12px;
-    padding: 8px 4px;
-  }
-
-  .panel {
-    padding: 10px !important;
-  }
-
-  .daily-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 8px !important;
-  }
-}
-
-.hero h1{display:block;line-height:1.4;margin-bottom:14px;position:relative;z-index:2}.hero-subtitle{display:block;line-height:1.6;margin-top:10px;position:relative;z-index:2}
-
-/* ROHIT AI MAYA STYLE DASHBOARD V1 */
-html,body{
- width:100%!important;height:auto!important;min-height:100%!important;
- overflow-x:hidden!important;overflow-y:auto!important;
-}
-body{background:radial-gradient(ellipse at 50% 30%,#102b58,#030711 75%)!important}
-.app{
- display:grid!important;
- grid-template-columns:220px minmax(0,1fr) 250px!important;
- gap:14px!important;padding:14px!important;
- width:100%!important;max-width:1700px!important;
- height:auto!important;min-height:100vh!important;
- margin:auto!important;overflow:visible!important;
-}
-.panel{position:relative!important;inset:auto!important;min-width:0!important}
-.left,.right{
- position:relative!important;top:auto!important;left:auto!important;right:auto!important;
- width:auto!important;max-height:none!important;overflow:visible!important;
- z-index:10!important;display:block!important;
-}
-.center{
- position:relative!important;inset:auto!important;
- width:auto!important;height:auto!important;min-height:calc(100vh - 28px)!important;
- padding:16px!important;overflow:visible!important;z-index:2!important;
- background:linear-gradient(145deg,#07172bdc,#030b18dc)!important;
- border:1px solid #20cfff55!important;border-radius:20px!important;
-}
-.top{position:relative!important;inset:auto!important;transform:none!important}
-.daily-grid{
- display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:12px!important;margin:18px 0!important;
-}
-.hero{
- position:relative!important;inset:auto!important;
- display:flex!important;min-height:390px!important;height:auto!important;
- overflow:hidden!important;pointer-events:auto!important;
-}
-#three-container{
- position:relative!important;inset:auto!important;
- width:min(330px,75vw)!important;height:300px!important;
- max-width:100%!important;margin:auto!important;
- pointer-events:none!important;z-index:1!important;
-}
-.hero h1,.hero p,.hero .start{
- position:relative!important;left:auto!important;bottom:auto!important;
- transform:none!important;z-index:2!important;
-}
-.hero h1{font-size:25px!important}
-.hero p{font-size:11px!important}
-.hero .start{margin:10px auto!important}
-.messages{
- position:relative!important;inset:auto!important;transform:none!important;
- width:100%!important;height:155px!important;margin-top:12px!important;
-}
-.controls{
- position:relative!important;inset:auto!important;transform:none!important;
- width:100%!important;margin-top:10px!important;
-}
-.section-label,.footer{display:block!important}
-.virtual-girl,.virtual-girl img,.virtual-portrait{display:none!important}
-.left .stat-card{display:block!important}
-@media(max-width:950px){
- .app{grid-template-columns:180px minmax(0,1fr)!important}
- .right{grid-column:1/-1!important}
-}
-@media(max-width:650px){
- .app{display:flex!important;flex-direction:column!important;padding:8px!important}
- .left,.center,.right{width:100%!important;max-height:none!important}
- .center{min-height:0!important;padding:12px!important}
- .nav{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .daily-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- .hero{min-height:330px!important}
- #three-container{width:230px!important;height:230px!important}
- .messages{height:125px!important}
- .controls button{padding:9px!important}
-}
-
-
-/* ROHIT AI STONIC MINIMAL V1 */
-html,body{
- width:100%;min-height:100%;margin:0;
- overflow-x:hidden!important;
- background:radial-gradient(ellipse at 50% 42%,#102e58 0%,#050914 65%,#02040b 100%)!important;
-}
-.app{
- display:block!important;width:100%!important;max-width:none!important;
- min-height:100dvh!important;height:auto!important;padding:0!important;margin:0!important;
-}
-.left,.right{display:none!important}
-.center{
- width:100%!important;min-height:100dvh!important;height:auto!important;
- margin:0!important;padding:16px 18px 22px!important;
- border:0!important;border-radius:0!important;box-shadow:none!important;
- background:transparent!important;overflow:visible!important;
-}
-.top{
- display:flex!important;align-items:center!important;justify-content:space-between!important;
- gap:10px!important;padding:10px 2px 14px!important;
- border:0!important;
-}
-.top strong{font-size:14px!important;letter-spacing:2px!important}
-.stonic-menu{
- border:1px solid #258bd0;background:#0b2340;color:#eaf7ff;
- border-radius:22px;padding:9px 15px;font-size:12px;
-}
+<style id="rohit-professional-dashboard-v3">
+:root{color-scheme:dark;--bg:#050b12;--panel:#0b1822;--panel2:#0a141d;--line:rgba(93,204,220,.20);--cyan:#69e8f2;--blue:#4b9fff;--text:#eaf7fb;--muted:#8daab7;--green:#7de8bf}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#285563 transparent}
+html,body{margin:0;min-height:100%;width:100%;overflow-x:hidden}
+body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:radial-gradient(ellipse at 50% 0%,rgba(17,92,112,.25),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(25,75,130,.18),transparent 48%),var(--bg)}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.20;background-image:linear-gradient(rgba(104,210,225,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(104,210,225,.045) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 88%)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:220px minmax(0,1fr) 248px;align-items:start;gap:14px;width:min(1600px,100%);min-height:100vh;margin:0 auto;padding:16px}
+.panel{min-width:0;border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,rgba(13,29,40,.94),rgba(5,13,21,.96));box-shadow:0 18px 55px rgba(0,0,0,.27),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(18px)}
+.left,.right{position:sticky;top:14px;max-height:calc(100dvh - 28px);overflow-y:auto;padding:17px;z-index:5}
+.brand{font-size:23px;font-weight:850;letter-spacing:2.5px;color:#a5f5f7;text-shadow:0 0 18px rgba(49,220,231,.35)}
+.small{font-size:10px;letter-spacing:1.4px;color:var(--muted)}
+.side-title{margin:25px 0 12px;color:#79aab9;font-size:10px;font-weight:750;letter-spacing:1.8px}
+.nav{display:grid;gap:7px;margin-top:20px}
+.nav button,.tool{width:100%;min-height:43px;padding:11px 12px;border:1px solid rgba(91,184,204,.17);border-radius:12px;background:rgba(16,39,51,.72);color:#d9edf2;text-align:left;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
+.nav button:hover,.nav button.active,.tool:hover{border-color:var(--cyan);background:rgba(18,69,79,.75);box-shadow:0 0 18px rgba(45,210,224,.12);transform:translateY(-1px)}
+.status{font-size:11px;color:var(--green)}.dot{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+.stat-card{margin-top:10px;padding:12px;border:1px solid rgba(84,176,194,.2);border-radius:12px;background:rgba(12,39,49,.6)}.stat-card strong{display:block;margin-top:5px;color:var(--cyan);font-size:15px;overflow-wrap:anywhere}
+.center{min-width:0;min-height:calc(100vh - 32px);padding:17px;overflow:hidden;background:linear-gradient(160deg,rgba(8,20,29,.96),rgba(4,11,18,.97))}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 2px 14px;border-bottom:1px solid rgba(97,183,199,.16)}.top strong{font-size:12px;letter-spacing:1.8px;color:#e2f8fa}
+.pill{padding:7px 10px;border:1px solid rgba(100,224,194,.25);border-radius:30px;background:rgba(23,94,91,.13);color:#8cebc9;font-size:10px;white-space:nowrap}
+.stonic-menu{padding:9px 13px;border:1px solid rgba(92,199,214,.32);border-radius:11px;background:#102d39;color:#dffaff}
 .daily-grid{display:none!important}
-.hero{
- min-height:0!important;height:calc(100dvh - 245px)!important;
- max-height:650px!important;display:flex!important;
- justify-content:center!important;align-items:center!important;
- position:relative!important;overflow:hidden!important;
-}
-#three-container{
- width:min(78vw,390px)!important;height:min(78vw,390px)!important;
- max-width:100%!important;margin:0 auto!important;
-}
-.hero h1{font-size:clamp(20px,5vw,30px)!important;letter-spacing:4px!important}
-.hero p{font-size:10px!important;letter-spacing:1.5px!important}
-.hero .start{
- border:1px solid #37caff!important;border-radius:30px!important;
- padding:13px 30px!important;background:linear-gradient(100deg,#07558a,#123b70)!important;
- box-shadow:0 0 25px #078dff55!important;
-}
-.section-label{margin-top:8px!important}
-.messages{
- width:100%!important;height:90px!important;min-height:60px!important;
- margin:8px auto!important;overflow:auto!important;
-}
-.controls{
- position:relative!important;width:100%!important;margin:8px auto 0!important;
- display:flex!important;gap:8px!important;
-}
-.controls input{min-width:0!important;flex:1!important}
-.controls button{min-width:44px!important}
-.footer{font-size:9px!important;margin-top:10px!important}
-#rohitPanelCard .menu-item{
- display:block;width:100%;margin:9px 0!important;text-align:left;
- padding:14px 16px!important;border-radius:12px!important;
-}
-@media(max-width:650px){
- .center{padding:10px 12px 16px!important}
- .top{padding:8px 2px!important}
- .hero{height:calc(100dvh - 230px)!important;min-height:260px!important}
- #three-container{width:min(76vw,310px)!important;height:min(76vw,310px)!important}
- .hero h1{font-size:19px!important}
- .hero p{font-size:9px!important}
- .messages{height:75px!important}
- .controls button{padding:10px!important}
-}
+.hero{position:relative;display:flex;min-height:0;margin:12px 0;padding:8px 0 18px;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(69,190,207,.12);border-radius:18px;background:radial-gradient(ellipse at 50% 52%,rgba(20,126,145,.13),transparent 62%)}
+.hero:before{content:"";position:absolute;width:min(68vw,480px);height:min(68vw,480px);border-radius:50%;background:rgba(25,199,216,.07);filter:blur(65px);pointer-events:none}
+#three-container{position:relative;width:min(56vw,390px);height:min(56vw,390px);max-width:100%;margin:0 auto;z-index:2;pointer-events:none;transition:filter .3s}#three-container canvas{display:block;width:100%;height:100%}
 
+@keyframes rohitCorePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+.hero:after{content:"";position:absolute;left:20%;bottom:13%;width:60%;height:9%;border:2px solid rgba(71,225,237,.72);border-radius:50%;box-shadow:0 0 12px rgba(40,218,235,.55),0 0 32px rgba(22,139,255,.24),inset 0 0 15px rgba(38,205,230,.22);transform:perspective(180px) rotateX(20deg);pointer-events:none;z-index:1}
+.hero h1,.hero p,.hero .start{position:relative;z-index:3;left:auto;right:auto;bottom:auto;transform:none;width:auto;text-align:center}
+.hero h1{margin:0;color:#c9fbff;font-size:clamp(22px,3vw,30px);letter-spacing:5px;text-shadow:0 0 14px rgba(59,224,238,.55),0 0 34px rgba(37,152,255,.25)}
+.hero p{margin:7px 0 0;color:#91b5c1;font-size:10px;letter-spacing:2px;white-space:normal}
+.hero .start{margin:14px 0 0;padding:11px 23px;border:1px solid #50d8e6;border-radius:12px;background:linear-gradient(110deg,#116d7b,#15548b);color:#fff;box-shadow:0 7px 24px rgba(0,166,200,.18);transition:filter .2s,transform .2s}.hero .start:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.chat-heading{display:flex;align-items:center;justify-content:space-between;margin:10px 3px 8px}.chat-heading .section-label{display:block;margin:0;color:#9bc3cf;font-size:10px;font-weight:750;letter-spacing:1.7px}.chat-live{font-size:10px;letter-spacing:1.3px;color:#80e7c2}
+.messages{display:flex;width:100%;height:clamp(190px,30vh,340px);min-height:170px;max-height:42vh;margin:0;padding:16px;flex-direction:column;gap:11px;overflow:auto;border:1px solid rgba(86,181,199,.22);border-radius:16px;background:rgba(3,12,18,.86);backdrop-filter:blur(12px);text-align:left;white-space:normal;line-height:1.6;color:#d9efff;font-size:14px}
+.chat-message{max-width:88%;padding:11px 14px;border-radius:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.chat-message.user{align-self:flex-end;border:1px solid rgba(83,191,239,.35);background:linear-gradient(120deg,#125b7d,#174a75);color:white}.chat-message.ai{align-self:flex-start;border:1px solid rgba(83,194,207,.2);background:rgba(17,43,54,.9);color:#d9efff}
+.controls{display:flex;width:100%;align-items:center;gap:8px;margin:10px 0 0;padding:8px;border:1px solid rgba(85,183,200,.2);border-radius:15px;background:rgba(10,27,36,.9)}
+.controls input{min-width:0;flex:1;padding:13px;border:1px solid #25444d;border-radius:11px;outline:none;background:#071820;color:#f1fcff}.controls input:focus,.note:focus{border-color:var(--cyan)}.controls input::placeholder{color:#7695a0}
+.controls button{min-width:42px;min-height:42px;padding:9px;border:1px solid rgba(91,224,231,.3);border-radius:11px;background:linear-gradient(145deg,#126b78,#14527a);color:white}.controls button:hover{filter:brightness(1.18)}
+.footer{padding:12px 0 0;color:#668894;font-size:9px;letter-spacing:1px;text-align:center}.right h3{margin:7px 0 15px;color:#8debf0;font-size:11px;letter-spacing:1.6px}.tool{display:block;margin:9px 0;text-align:center;font-size:12px}.right select{color:#eaf7fb}.note{width:100%;height:125px;padding:12px;border:1px solid #25444d;border-radius:12px;resize:vertical;background:#071820;color:white;font:inherit;font-size:13px}.activity{font-size:12px;line-height:1.8;color:#9bb8ce}
+#rohitPanelOverlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,8,25,.82);backdrop-filter:blur(12px)}#rohitPanelCard{width:min(620px,100%);max-height:86dvh;overflow:auto;padding:24px;border:1px solid #4ccbd9;border-radius:18px;background:linear-gradient(145deg,#0b202b,#06111b);color:#eaf4ff;box-shadow:0 0 35px rgba(8,123,255,.2)}#rohitPanelCard h2{color:#8debf0}#rohitPanelCard p{line-height:1.7;color:#c5d6ed}#rohitPanelCard button{padding:11px 15px;margin:8px 6px 0 0;border:1px solid #168cff;border-radius:9px;background:#102c50;color:white}
+.virtual-girl,.virtual-portrait{display:none!important}
+@media(max-width:1050px){.app{grid-template-columns:175px minmax(0,1fr)}.right{position:relative;top:auto;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:none}.right h3{margin-top:8px}}
+@media(max-width:650px){
+ .app{display:flex;flex-direction:column;gap:8px;padding:8px}
+ .left,.right{display:none!important}
+ .center{order:1;width:100%;min-height:0;padding:10px;border-radius:18px}
+ .top{padding:7px 2px 11px;gap:6px}.top strong{font-size:10px;letter-spacing:1.1px}.pill{padding:6px 7px;font-size:8px}.stonic-menu{padding:8px 10px;font-size:10px}
+ .hero{margin:8px 0 10px;padding:5px 0 12px}.hero:after{left:13%;bottom:12%;width:74%;height:8%}#three-container{width:min(72vw,300px);height:min(72vw,300px)}.hero h1{font-size:20px;letter-spacing:3px}.hero p{font-size:8px;letter-spacing:1.3px}.hero .start{margin-top:10px;padding:9px 18px;font-size:11px}
+ .chat-heading{margin:8px 2px 7px}.messages{height:clamp(165px,25vh,235px);min-height:155px;max-height:30vh;padding:12px;font-size:13px}.chat-message{max-width:94%;padding:10px 12px;font-size:13px}
+ .controls{gap:5px;margin-top:8px;padding:6px}.controls input{padding:11px 9px;font-size:12px}.controls button{min-width:36px;min-height:38px;padding:8px;font-size:13px}.footer{padding-top:9px;font-size:8px}
+ #rohitPanelOverlay{padding:10px}#rohitPanelCard{max-height:88dvh;padding:18px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
 </head>
 <body>
@@ -1485,332 +622,391 @@ try{
 }catch(e){}
 document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="Enter")ask()});
 
+
+</script>
+
+
+
+
+
+
+
+<!-- ROHIT_PREMIUM_REACTOR_V5 -->
+<style>
+#three-container{
+ position:relative!important;
+ width:min(82vw,440px)!important;
+ height:min(82vw,440px)!important;
+ max-width:100%;
+ margin:0 auto!important;
+ overflow:visible!important;
+ filter:drop-shadow(0 0 24px rgba(0,160,255,.22));
+}
+#three-container canvas{display:block;width:100%;height:100%}
+body.ai-speaking #three-container{
+ filter:drop-shadow(0 0 22px rgba(0,220,255,.65))
+         drop-shadow(0 0 48px rgba(0,100,255,.4));
+}
+</style>
+<script>
 (function(){
  const box=document.getElementById("three-container");
- if(!box||!window.THREE)return;
+ if(!box || !window.THREE || box.dataset.premiumCore==="ready") return;
+ box.dataset.premiumCore="ready";
 
- const scene=new THREE.Scene();
- const camera=new THREE.PerspectiveCamera(45,1,.1,100);
- camera.position.z=5.5;
+ const T=window.THREE;
+ const scene=new T.Scene();
+ const camera=new T.PerspectiveCamera(38,1,.1,100);
+ camera.position.set(0,0,5.2);
 
- const renderer=new THREE.WebGLRenderer({
-  alpha:true,
-  antialias:true
+ const renderer=new T.WebGLRenderer({
+  alpha:true,antialias:true,powerPreference:"high-performance"
  });
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+ renderer.setClearColor(0x000000,0);
+ if("toneMapping" in renderer) renderer.toneMapping=T.ACESFilmicToneMapping;
+ if("toneMappingExposure" in renderer) renderer.toneMappingExposure=1.25;
  box.appendChild(renderer.domElement);
 
+ const world=new T.Group();
+ scene.add(world);
 
- // ROHIT AI V2 — animated radial fiber core
- const core = new THREE.Group();
- scene.add(core);
- const centerGlow = new THREE.Mesh(new THREE.SphereGeometry(0.16,48,48),
-  new THREE.MeshBasicMaterial({color:0xc9ffff}));
- core.add(centerGlow);
- const centerHalo = new THREE.Mesh(new THREE.SphereGeometry(0.34,48,48),
-  new THREE.MeshBasicMaterial({color:0x26d9ec,transparent:true,opacity:0.18,
-   blending:THREE.AdditiveBlending,depthWrite:false}));
- core.add(centerHalo);
- const rayPositions=[],rayColors=[],rayMeta=[];
- const rayCount=520;
- for(let i=0;i<rayCount;i++){
-  const u=Math.random()*2-1,a=Math.random()*Math.PI*2;
-  const r=Math.sqrt(1-u*u),dx=r*Math.cos(a),dy=r*Math.sin(a),dz=u;
-  const length=1.05+Math.random()*1.65,startR=0.23+Math.random()*0.12,endR=startR+length;
-  rayPositions.push(dx*startR,dy*startR,dz*startR,dx*endR,dy*endR,dz*endR);
-  const c=Math.random()>.35?[0.42,0.91,1]:[0.78,0.94,1];
-  rayColors.push(...c,...c);
-  rayMeta.push({dx,dy,dz,startR,length,phase:Math.random()*Math.PI*2,speed:.25+Math.random()*.8});
+ scene.add(new T.AmbientLight(0x9bdcff,.8));
+
+ const key=new T.PointLight(0x24cfff,3.5,12);
+ key.position.set(2,2,3);
+ scene.add(key);
+
+ const blue=new T.PointLight(0x075cff,3,10);
+ blue.position.set(-2,-1,2);
+ scene.add(blue);
+
+ const white=new T.PointLight(0xb9ffff,2.2,8);
+ white.position.set(0,0,3);
+ scene.add(white);
+
+ // Deep luminous inner nucleus
+ const nucleus=new T.Mesh(
+  new T.SphereGeometry(.39,80,80),
+  new T.MeshPhysicalMaterial({
+   color:0x087dff,
+   emissive:0x064cff,
+   emissiveIntensity:1.1,
+   metalness:.32,
+   roughness:.13,
+   clearcoat:1,
+   clearcoatRoughness:.08
+  })
+ );
+ world.add(nucleus);
+
+ // Bright inner energy heart
+ const heart=new T.Mesh(
+  new T.SphereGeometry(.205,64,64),
+  new T.MeshBasicMaterial({
+   color:0xcaffff,
+   transparent:true,
+   opacity:.96
+  })
+ );
+ world.add(heart);
+
+ // Layered atmospheric glow
+ [.53,.66,.79].forEach((r,i)=>{
+  const glow=new T.Mesh(
+   new T.SphereGeometry(r,48,48),
+   new T.MeshBasicMaterial({
+    color:i===0?0x16cfff:0x087bff,
+    transparent:true,
+    opacity:[.10,.045,.018][i],
+    side:T.BackSide,
+    blending:T.AdditiveBlending,
+    depthWrite:false
+   })
+  );
+  world.add(glow);
+ });
+
+ // Transparent glass shell
+ const glass=new T.Mesh(
+  new T.SphereGeometry(.72,64,64),
+  new T.MeshPhysicalMaterial({
+   color:0x55cfff,
+   metalness:.12,
+   roughness:.09,
+   transparent:true,
+   opacity:.14,
+   side:T.DoubleSide,
+   clearcoat:1,
+   clearcoatRoughness:.04,
+   depthWrite:false
+  })
+ );
+ world.add(glass);
+
+ // Three elegant elliptical energy rings
+ const rings=[];
+ const ringSpecs=[
+  {r:1.00,t:.014,c:0x35eaff,x:1.08,y:.18,z:.20,s: .34},
+  {r:1.13,t:.010,c:0x238bff,x:.38,y:1.18,z:-.35,s:-.24},
+  {r:.87,t:.009,c:0xb2faff,x:1.42,y:.55,z:.65,s: .19}
+ ];
+
+ ringSpecs.forEach((v,i)=>{
+  const mesh=new T.Mesh(
+   new T.TorusGeometry(v.r,v.t,16,180),
+   new T.MeshBasicMaterial({
+    color:v.c,
+    transparent:true,
+    opacity:i===0?.92:.68,
+    blending:T.AdditiveBlending,
+    depthWrite:false
+   })
+  );
+  mesh.rotation.set(v.x,v.y,v.z);
+  world.add(mesh);
+  rings.push({mesh,speed:v.s});
+ });
+
+ // Small orbital energy nodes
+ const nodes=[];
+ for(let i=0;i<4;i++){
+  const node=new T.Mesh(
+   new T.SphereGeometry(i===0?.045:.027,24,24),
+   new T.MeshBasicMaterial({
+    color:i%2?0x36cfff:0xd5ffff
+   })
+  );
+  world.add(node);
+  nodes.push(node);
  }
- const rayGeometry=new THREE.BufferGeometry();
- rayGeometry.setAttribute("position",new THREE.Float32BufferAttribute(rayPositions,3));
- rayGeometry.setAttribute("color",new THREE.Float32BufferAttribute(rayColors,3));
- const rays=new THREE.LineSegments(rayGeometry,new THREE.LineBasicMaterial({
-  vertexColors:true,transparent:true,opacity:.72,blending:THREE.AdditiveBlending,depthWrite:false
- }));
- core.add(rays);
- const pointPositions=[];
- for(const m of rayMeta){const rr=m.startR+m.length;pointPositions.push(m.dx*rr,m.dy*rr,m.dz*rr);}
- const pointGeometry=new THREE.BufferGeometry();
- pointGeometry.setAttribute("position",new THREE.Float32BufferAttribute(pointPositions,3));
- const sparkPoints=new THREE.Points(pointGeometry,new THREE.PointsMaterial({
-  color:0xc9faff,size:.025,transparent:true,opacity:.9,
-  blending:THREE.AdditiveBlending,depthWrite:false
- }));
- core.add(sparkPoints);
- scene.add(new THREE.AmbientLight(0xffffff,.65));
- const cyanLight=new THREE.PointLight(0x37eaff,2.4,10);
- cyanLight.position.set(0,0,2);scene.add(cyanLight);
 
  function resize(){
   const w=Math.max(box.clientWidth,1);
   const h=Math.max(box.clientHeight,1);
-  renderer.setSize(w,h);
+  renderer.setSize(w,h,false);
   camera.aspect=w/h;
   camera.updateProjectionMatrix();
  }
  resize();
  window.addEventListener("resize",resize);
 
- const clock=new THREE.Clock();
-
+ let frame=0;
  function animate(){
   requestAnimationFrame(animate);
-  const t=clock.getElapsedTime();
+  const t=performance.now()*.001;
+  const pulse=1+Math.sin(t*1.7)*.035;
 
-  core.rotation.y=Math.sin(t*.18)*.12;
-  core.rotation.x=Math.cos(t*.14)*.08;
-  const pulse=.5+.5*Math.sin(t*2.1);
-  centerGlow.scale.setScalar(1+pulse*.18);
-  centerHalo.scale.setScalar(1+pulse*.22);
-  centerHalo.material.opacity=.10+pulse*.16;
-  const p=rayGeometry.attributes.position.array;
-  const tips=sparkPoints.geometry.attributes.position.array;
-  for(let i=0;i<rayMeta.length;i++){
-   const m=rayMeta[i],wave=.88+.12*Math.sin(t*m.speed*2+m.phase);
-   const r0=m.startR,r1=m.startR+m.length*wave,k=i*6,j=i*3;
-   p[k]=m.dx*r0;p[k+1]=m.dy*r0;p[k+2]=m.dz*r0;
-   p[k+3]=m.dx*r1;p[k+4]=m.dy*r1;p[k+5]=m.dz*r1;
-   tips[j]=m.dx*r1;tips[j+1]=m.dy*r1;tips[j+2]=m.dz*r1;
-  }
-  rayGeometry.attributes.position.needsUpdate=true;
-  sparkPoints.geometry.attributes.position.needsUpdate=true;
+  nucleus.scale.setScalar(pulse);
+  heart.scale.setScalar(1+Math.sin(t*2.2)*.10);
+  glass.rotation.y=t*.075;
+  glass.rotation.x=Math.sin(t*.25)*.08;
 
+  world.rotation.y=Math.sin(t*.22)*.10;
+  world.rotation.x=Math.cos(t*.19)*.055;
+
+  rings.forEach((r,i)=>{
+   r.mesh.rotation.y+=r.speed*.003;
+   r.mesh.rotation.z+=r.speed*.0015;
+  });
+
+  nodes.forEach((n,i)=>{
+   const a=t*(.42+i*.09)+i*Math.PI*.5;
+   const radius=.91+(i%2)*.19;
+   n.position.set(
+    Math.cos(a)*radius,
+    Math.sin(a*1.25)*.22,
+    Math.sin(a)*radius*.48
+   );
+  });
+
+  key.intensity=3.1+Math.sin(t*1.5)*.35;
   renderer.render(scene,camera);
+  frame++;
  }
-
  animate();
 })();
 </script>
 
-<style>/* ROHIT HEADING FINAL FIX */
-.hero h1 {
-  position: fixed !important;
-  left: 50% !important;
-  bottom: 180px !important;
-  transform: translateX(-50%) !important;
-  width: 90% !important;
-  text-align: center !important;
-  line-height: 1.5 !important;
-  margin: 0 0 24px 0 !important;
-  white-space: nowrap !important;
-}
-.hero p {
-  position: fixed !important;
-  left: 50% !important;
-  bottom: 135px !important;
-  transform: translateX(-50%) !important;
-  width: 90% !important;
-  text-align: center !important;
-  line-height: 1.8 !important;
-  margin: 0 !important;
-  white-space: nowrap !important;
-}
-</style>
 
-
-<style id="rohit-professional-dashboard">
-/* ROHIT AI — Professional Control Center */
-:root{
- --ra-bg:#050b12;--ra-panel:rgba(10,22,31,.88);--ra-line:rgba(89,203,220,.22);
- --ra-cyan:#67e8f2;--ra-blue:#4c9fff;--ra-text:#eaf7fb;--ra-muted:#8ba8b5;
+<!-- ROHIT_CINEMATIC_UNIVERSE_V1 -->
+<style>
+html,body{
+ background:#020611!important;
 }
-*{scrollbar-width:thin;scrollbar-color:#245563 transparent}
 body{
- color:var(--ra-text)!important;
+ isolation:isolate;
  background:
-  radial-gradient(ellipse at 50% 18%,rgba(17,91,112,.24),transparent 42%),
-  radial-gradient(ellipse at 50% 100%,rgba(19,63,105,.2),transparent 55%),
-  #04090f!important;
+ radial-gradient(ellipse at 50% 42%,rgba(0,77,160,.22),transparent 48%),
+ radial-gradient(ellipse at 12% 15%,rgba(0,180,255,.10),transparent 38%),
+ radial-gradient(ellipse at 88% 82%,rgba(35,50,180,.13),transparent 42%),
+ #020611!important;
 }
-body:before{
- content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.2;
- background-image:linear-gradient(rgba(94,204,220,.06) 1px,transparent 1px),
-                  linear-gradient(90deg,rgba(94,204,220,.06) 1px,transparent 1px);
- background-size:42px 42px;
- mask-image:linear-gradient(to bottom,black,transparent 85%);
+#rohit-universe-bg{
+ position:fixed;inset:0;width:100%;height:100%;
+ z-index:0;pointer-events:none;opacity:.95;
 }
-.app{
- display:grid!important;grid-template-columns:218px minmax(0,1fr) 248px!important;
- align-items:start;gap:14px!important;width:min(1600px,100%)!important;
- max-width:1600px!important;min-height:100vh!important;height:auto!important;
- margin:0 auto!important;padding:16px!important;overflow:visible!important;
-}
-.panel{
- border:1px solid var(--ra-line)!important;border-radius:20px!important;
- background:linear-gradient(155deg,rgba(13,29,40,.94),rgba(5,13,21,.96))!important;
- box-shadow:0 18px 55px rgba(0,0,0,.26),inset 0 1px rgba(255,255,255,.035)!important;
- backdrop-filter:blur(18px);
-}
-.left,.right{
- display:block!important;position:sticky!important;top:14px!important;
- width:auto!important;max-height:calc(100dvh - 28px)!important;
- overflow-y:auto!important;z-index:10!important;
-}
-.brand{font-size:23px!important;letter-spacing:2.5px;color:#a3f5f7!important}
-.small{color:var(--ra-muted)!important}
-.side-title{color:#79aab9!important;font-weight:700}
-.nav{gap:7px!important;margin-top:20px!important}
-.nav button,.tool{
- min-height:42px;border:1px solid rgba(91,184,204,.17)!important;
- background:rgba(16,39,51,.72)!important;color:#d9edf2!important;
- border-radius:12px!important;transition:transform .2s,border-color .2s,background .2s;
-}
-.nav button{font-size:12px!important}
-.nav button.active,.nav button:hover,.tool:hover{
- border-color:#5bdce8!important;background:rgba(18,69,79,.75)!important;
- box-shadow:0 0 18px rgba(45,210,224,.12)!important;transform:translateY(-1px);
-}
-.status{color:#83edc5!important}
-.center{
- position:relative!important;inset:auto!important;width:auto!important;height:auto!important;
- min-height:calc(100vh - 32px)!important;padding:17px!important;overflow:hidden!important;
- background:linear-gradient(160deg,rgba(8,20,29,.96),rgba(4,11,18,.97))!important;
- border:1px solid rgba(76,183,203,.25)!important;border-radius:22px!important;
-}
-.top{
- position:relative!important;inset:auto!important;left:auto!important;top:auto!important;
- transform:none!important;display:flex!important;align-items:center!important;
- justify-content:space-between!important;gap:12px!important;
- padding:5px 2px 14px!important;border-bottom:1px solid rgba(97,183,199,.16)!important;
-}
-.top strong{font-size:12px!important;letter-spacing:2px!important;color:#e2f8fa}
-.pill{background:rgba(23,94,91,.13);border-color:rgba(100,224,194,.25)!important;color:#8cebc9!important}
-.stonic-menu{border:1px solid rgba(92,199,214,.32)!important;background:#102d39!important;color:#dffaff!important;border-radius:11px!important;padding:9px 13px!important}
-.daily-grid{display:none!important}
-.hero{
- display:flex!important;position:relative!important;inset:auto!important;
- height:auto!important;min-height:0!important;max-height:none!important;
- flex-direction:column!important;align-items:center!important;justify-content:center!important;
- gap:0!important;margin:10px 0 12px!important;padding:6px 0 16px!important;
- border:1px solid rgba(69,190,207,.12)!important;border-radius:18px!important;
- background:radial-gradient(ellipse at 50% 52%,rgba(20,126,145,.13),transparent 62%)!important;
- overflow:hidden!important;
-}
-.hero:before{
- content:"";position:absolute!important;width:min(68vw,480px)!important;height:min(68vw,480px)!important;
- border-radius:50%;background:rgba(25,199,216,.07)!important;filter:blur(65px)!important;
-}
-.hero:after{
- content:"";position:absolute;left:20%;bottom:13%;width:60%;height:9%;
- border:2px solid rgba(71,225,237,.72);border-radius:50%;
- box-shadow:0 0 12px rgba(40,218,235,.55),0 0 32px rgba(22,139,255,.24),inset 0 0 15px rgba(38,205,230,.22);
- transform:perspective(180px) rotateX(20deg);pointer-events:none;z-index:1;
+body > *:not(#rohit-universe-bg){
+ position:relative;z-index:1;
 }
 #three-container{
- position:relative!important;inset:auto!important;width:min(56vw,390px)!important;
- height:min(56vw,390px)!important;max-width:100%!important;margin:0 auto!important;
- z-index:2!important;pointer-events:none!important;
+ width:min(88vw,470px)!important;
+ height:min(88vw,470px)!important;
+ filter:drop-shadow(0 0 28px rgba(0,160,255,.3));
 }
-.hero h1,.hero p,.hero .start{
- position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;
- transform:none!important;width:auto!important;z-index:3!important;
-}
-.hero h1{
- margin:0!important;color:#c9fbff!important;font-size:clamp(22px,3vw,30px)!important;
- letter-spacing:5px!important;text-shadow:0 0 14px rgba(59,224,238,.55),0 0 34px rgba(37,152,255,.25)!important;
-}
-.hero p{margin:7px 0 0!important;color:#91b5c1!important;font-size:10px!important;letter-spacing:2px!important}
-.hero .start{margin:14px 0 0!important;padding:10px 22px!important;border-radius:12px!important;
- background:linear-gradient(110deg,#116d7b,#15548b)!important;border:1px solid #50d8e6!important;
- box-shadow:0 7px 24px rgba(0,166,200,.18)!important}
-.chat-heading{display:flex;align-items:center;justify-content:space-between;margin:10px 3px 8px}
-.chat-heading .section-label{display:block!important;margin:0!important;color:#9bc3cf!important;font-weight:700}
-.chat-live{font-size:10px;letter-spacing:1.3px;color:#80e7c2}
-.messages{
- position:relative!important;inset:auto!important;transform:none!important;width:100%!important;
- height:clamp(190px,30vh,340px)!important;min-height:170px;max-height:42vh;
- margin:0!important;padding:16px!important;display:flex;flex-direction:column;gap:11px;
- overflow:auto!important;white-space:normal!important;text-align:left!important;
- border:1px solid rgba(86,181,199,.22)!important;border-radius:16px!important;
- background:rgba(3,12,18,.86)!important;backdrop-filter:blur(12px);
-}
-.chat-message{max-width:88%;padding:11px 14px;border-radius:14px;line-height:1.6;overflow-wrap:anywhere}
-.chat-message.user{align-self:flex-end;background:linear-gradient(120deg,#125b7d,#174a75);border:1px solid rgba(83,191,239,.35)}
-.chat-message.ai{align-self:flex-start;background:rgba(17,43,54,.9);border:1px solid rgba(83,194,207,.2)}
-.controls{
- position:relative!important;inset:auto!important;transform:none!important;width:100%!important;
- display:flex!important;align-items:center;gap:8px!important;margin:10px 0 0!important;
- padding:8px!important;border:1px solid rgba(85,183,200,.2)!important;border-radius:15px!important;
- background:rgba(10,27,36,.9)!important;
-}
-.controls input{min-width:0!important;flex:1!important;background:#071820!important;border:1px solid #25444d!important;border-radius:11px!important;padding:13px!important;color:#f1fcff!important}
-.controls input::placeholder{color:#7695a0}
-.controls button{min-width:42px!important;min-height:42px;background:linear-gradient(145deg,#126b78,#14527a)!important;border:1px solid rgba(91,224,231,.3)!important;border-radius:11px!important}
-.controls button:hover{filter:brightness(1.18)}
-.footer{display:block!important;padding:12px 0 0!important;color:#668894!important;letter-spacing:1px}
-.right h3{font-size:11px!important;letter-spacing:1.6px!important;color:#8debf0!important}
-.note{background:#071820!important;border-color:#25444d!important;border-radius:12px!important}
-.stat-card{background:rgba(12,39,49,.6)!important;border-color:rgba(84,176,194,.2)!important}
-#rohitPanelCard{border-color:#4ccbd9!important;background:linear-gradient(145deg,#0b202b,#06111b)!important}
-@media(max-width:1000px){
- .app{grid-template-columns:175px minmax(0,1fr)!important}
- .right{position:relative!important;top:auto!important;grid-column:1/-1!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:none!important}
-}
-@media(max-width:650px){
- .app{display:flex!important;flex-direction:column!important;gap:8px!important;padding:8px!important}
- .left,.right{display:none!important}
- .center{order:1!important;width:100%!important;min-height:0!important;padding:10px!important;border-radius:18px!important}
- .top{padding:7px 2px 11px!important;gap:6px!important}
- .top strong{font-size:10px!important;letter-spacing:1.2px!important}
- .pill{font-size:8px!important;padding:6px 7px!important}
- .stonic-menu{font-size:10px!important;padding:8px 10px!important}
- .hero{margin:8px 0 10px!important;padding:5px 0 12px!important}
- #three-container{width:min(72vw,300px)!important;height:min(72vw,300px)!important}
- .hero:after{left:13%;width:74%;bottom:12%;height:8%}
- .hero h1{font-size:20px!important;letter-spacing:3px!important}
- .hero p{font-size:8px!important;letter-spacing:1.3px!important}
- .hero .start{padding:9px 18px!important;font-size:11px!important;margin-top:10px!important}
- .chat-heading{margin:8px 2px 7px}
- .messages{height:clamp(165px,25vh,235px)!important;min-height:155px;max-height:30vh;padding:12px!important;font-size:13px!important}
- .chat-message{max-width:94%;padding:10px 12px;font-size:13px}
- .controls{gap:5px!important;padding:6px!important;margin-top:8px!important}
- .controls input{padding:11px 9px!important;font-size:12px}
- .controls button{min-width:36px!important;min-height:38px!important;padding:8px!important;font-size:13px}
- .footer{font-size:8px!important;padding-top:9px!important}
-}
-@media(prefers-reduced-motion:reduce){
- *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+.hero{
+ background:radial-gradient(ellipse at center,
+ rgba(0,95,190,.13),transparent 70%);
 }
 </style>
+
+<script>
+(function(){
+ if(document.getElementById("rohit-universe-bg"))return;
+ const c=document.createElement("canvas");
+ c.id="rohit-universe-bg";
+ document.body.prepend(c);
+ const ctx=c.getContext("2d");
+ let w=0,h=0,dpr=1,stars=[];
+ function resize(){
+  dpr=Math.min(devicePixelRatio||1,1.5);
+  w=innerWidth;h=innerHeight;
+  c.width=w*dpr;c.height=h*dpr;
+  c.style.width=w+"px";c.style.height=h+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  stars=Array.from({length:Math.min(190,Math.floor(w*h/4800))},()=>({
+   x:Math.random()*w,y:Math.random()*h,
+   r:.35+Math.random()*1.15,
+   a:.2+Math.random()*.7,
+   speed:.15+Math.random()*.65,
+   phase:Math.random()*6.28
+  }));
+ }
+ function draw(t){
+  ctx.clearRect(0,0,w,h);
+  const time=t*.00015;
+  const nebula=[
+   [w*.18+Math.sin(time)*w*.04,h*.25,w*.42,"rgba(0,110,255,.10)"],
+   [w*.80+Math.cos(time)*w*.04,h*.72,w*.38,"rgba(35,70,255,.09)"],
+   [w*.52,h*.48,w*.30,"rgba(0,190,255,.055)"]
+  ];
+  nebula.forEach(([x,y,r,color])=>{
+   const g=ctx.createRadialGradient(x,y,0,x,y,r);
+   g.addColorStop(0,color);
+   g.addColorStop(1,"rgba(0,0,0,0)");
+   ctx.fillStyle=g;
+   ctx.fillRect(0,0,w,h);
+  });
+  stars.forEach(s=>{
+   const alpha=s.a*(.55+.45*Math.sin(t*.001*s.speed+s.phase));
+   ctx.beginPath();
+   ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+   ctx.fillStyle="rgba(160,220,255,"+alpha+")";
+   ctx.fill();
+  });
+  requestAnimationFrame(draw);
+ }
+ resize();
+ addEventListener("resize",resize,{passive:true});
+ requestAnimationFrame(draw);
+})();
+</script>
+
+
+<!-- ROHIT_PRO_TOOLS_V1 -->
+<style>
+#rohit-pro-launch{position:fixed;right:16px;bottom:18px;z-index:99998;border:1px solid #36aaff;background:#071a32;color:#fff;border-radius:30px;padding:13px 18px;font-weight:700;box-shadow:0 0 22px #087bff88;cursor:pointer}
+#rohit-pro-panel{display:none;position:fixed;z-index:99999;right:12px;bottom:76px;width:min(360px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:#071426;color:#eaf5ff;border:1px solid #258cff;border-radius:18px;padding:17px;box-shadow:0 0 35px #087bff66;font:14px Arial,sans-serif}
+#rohit-pro-panel h3{margin:5px 0 12px;color:#78c5ff}
+#rohit-pro-panel button{background:#1262a8;color:white;border:0;border-radius:9px;padding:9px 12px;margin:4px;cursor:pointer}
+#rohit-pro-panel textarea{box-sizing:border-box;width:100%;min-height:75px;background:#10243a;color:white;border:1px solid #345b80;border-radius:9px;padding:10px}
+.rohit-pro-note{border:1px solid #28445f;padding:9px;border-radius:9px;margin:7px 0;overflow-wrap:anywhere}
+#rohit-pro-status{color:#8ee5b2;margin-bottom:12px}
+</style>
+<button id="rohit-pro-launch" type="button">✦ PRO TOOLS</button>
+<section id="rohit-pro-panel">
+  <h3>ROHIT AI · PROFESSIONAL TOOLS</h3>
+  <div id="rohit-pro-status">Checking server...</div>
+  <h3>Available Skills</h3>
+  <div id="rohit-pro-skills">Loading skills...</div>
+  <h3>Cloud Notes</h3>
+  <textarea id="rohit-pro-note-input" maxlength="4000" placeholder="Write a note..."></textarea>
+  <button id="rohit-pro-save" type="button">Save note</button>
+  <div id="rohit-pro-notes">Loading notes...</div>
+  <button id="rohit-pro-refresh" type="button">Refresh</button>
+  <button id="rohit-pro-close" type="button">Close</button>
+</section>
+<script>
+(function(){
+ const panel=document.getElementById("rohit-pro-panel");
+ const launch=document.getElementById("rohit-pro-launch");
+ if(!panel || !launch || launch.dataset.ready)return;
+ launch.dataset.ready="1";
+ const status=document.getElementById("rohit-pro-status");
+ const skills=document.getElementById("rohit-pro-skills");
+ const notes=document.getElementById("rohit-pro-notes");
+ const input=document.getElementById("rohit-pro-note-input");
+ async function api(url,options){
+   const response=await fetch(url,options||{});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(data.error||"Request failed");
+   return data;
+ }
+ async function refresh(){
+   status.textContent="Checking server...";
+   try{
+     const s=await api("/api/pro/status");
+     status.textContent="● "+s.status.toUpperCase()+" · Gemini "+(s.gemini_configured?"configured":"not configured")+" · "+s.skills_available+" skills";
+   }catch(e){status.textContent="Server check failed: "+e.message;}
+   try{
+     const d=await api("/api/pro/skills");
+     skills.replaceChildren();
+     d.skills.forEach(item=>{
+       const row=document.createElement("div");
+       row.className="rohit-pro-note";
+       const strong=document.createElement("strong");
+       strong.textContent=item.name;
+       const desc=document.createElement("div");
+       desc.textContent=item.description;
+       row.append(strong,desc);
+       skills.appendChild(row);
+     });
+   }catch(e){skills.textContent="Skills unavailable: "+e.message;}
+   await loadNotes();
+ }
+ async function loadNotes(){
+   try{
+     const d=await api("/api/pro/notes");
+     notes.replaceChildren();
+     if(!d.notes.length){notes.textContent="No cloud notes saved yet.";return;}
+     d.notes.slice().reverse().forEach(note=>{
+       const row=document.createElement("div");
+       row.className="rohit-pro-note";
+       const content=document.createElement("div");
+       content.textContent=note.text;
+       const del=document.createElement("button");
+       del.textContent="Delete";
+       del.addEventListener("click",async()=>{
+         try{await api("/api/pro/notes",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:note.id})});await loadNotes();}
+         catch(e){alert(e.message);}
+       });
+       row.append(content,del);
+       notes.appendChild(row);
+     });
+   }catch(e){notes.textContent="Notes unavailable: "+e.message;}
+ }
+ launch.addEventListener("click",()=>{panel.style.display=panel.style.display==="block"?"none":"block";if(panel.style.display==="block")refresh();});
+ document.getElementById("rohit-pro-close").addEventListener("click",()=>panel.style.display="none");
+ document.getElementById("rohit-pro-refresh").addEventListener("click",refresh);
+ document.getElementById("rohit-pro-save").addEventListener("click",async()=>{
+   try{
+     await api("/api/pro/notes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:input.value})});
+     input.value="";
+     await loadNotes();
+   }catch(e){alert(e.message);}
+ });
+})();
+</script>
 
 </body>
 </html>
-
-<style id="rohit-v2-stonic-layout">
-:root{--cyan:#57e7f3;--line:#21414d}
-body{background:radial-gradient(ellipse at 50% 30%,#102d37 0%,#05090d 62%,#020406 100%)}
-.app{max-width:1600px;gap:12px}
-.panel{background:linear-gradient(150deg,rgba(13,25,30,.91),rgba(5,11,15,.96));border-color:#20353b;backdrop-filter:blur(14px)}
-.brand{color:#77f2f5;text-shadow:0 0 18px #31dce766}
-.nav button,.tool{background:rgba(17,35,40,.88);border-color:#25444a}
-.nav button.active,.nav button:hover,.tool:hover{border-color:#55e5ed;background:#12353b}
-.center{background:linear-gradient(160deg,rgba(10,21,25,.94),rgba(3,9,13,.96))}
-.hero{min-height:330px;flex:0 0 auto}
-.hero:before{width:420px;height:360px;background:#16d7df18;filter:blur(75px)}
-#three-container{width:min(64vw,390px)!important;height:min(64vw,390px)!important;max-width:100%}
-.hero h1{position:static!important;left:auto!important;bottom:auto!important;transform:none!important;width:auto!important;margin:0!important;white-space:normal!important;color:#b9fbff;font-size:clamp(19px,2.3vw,27px)!important;letter-spacing:5px;text-shadow:0 0 24px #28d9e9aa}
-.hero p{position:static!important;left:auto!important;bottom:auto!important;transform:none!important;width:auto!important;margin:8px 0!important;text-align:center!important;font-size:10px!important;letter-spacing:2px}
-.start{background:linear-gradient(110deg,#0c7882,#155b79);border-color:#62eaf1;box-shadow:0 0 24px #16dbe533}
-.chat-heading{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 7px}
-.chat-heading .section-label{margin:0}
-.chat-live{font-size:10px;letter-spacing:1px;color:#82e9c5}
-.messages{height:clamp(190px,28vh,320px);background:rgba(3,12,17,.92);border-color:#27434a;border-radius:17px;padding:16px}
-.controls{padding:8px;background:rgba(11,25,30,.94);border:1px solid #27434a;border-radius:17px;align-items:center}
-.controls input{background:#08171c;border-color:#29464c}
-.controls button{min-width:42px;background:#0c6873;border:1px solid #2c9da5}
-.daily-grid{display:none!important}
-.footer{padding:10px 0 0}
-@media(max-width:950px){.app{grid-template-columns:160px minmax(0,1fr)}.right{grid-column:1/-1}}
-@media(max-width:650px){
- .app{display:flex;flex-direction:column;padding:7px;gap:8px}
- .left{order:1}.center{order:2;min-height:0}.right{order:3;display:block}
- .hero{min-height:0;padding:8px 0 14px;gap:4px}
- #three-container{width:min(78vw,340px)!important;height:min(78vw,340px)!important}
- .messages{height:260px!important;max-height:38vh;min-height:170px}
- .controls{gap:5px;padding:6px}
- .controls input{padding:12px 10px}
- .controls button{padding:10px!important;min-width:38px}
- .nav{grid-template-columns:repeat(4,minmax(0,1fr))}
-}
-</style>
