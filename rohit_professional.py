@@ -9,13 +9,13 @@ professional_bp = Blueprint("rohit_professional", __name__)
 STORE = Path(__file__).parent / "instance" / "rohit_notes.json"
 
 SKILLS = [
-    {"id":"chat","name":"AI Conversation","description":"Gemini-powered Hindi and English chat"},
-    {"id":"memory","name":"Conversation Memory","description":"Existing ROHIT AI conversation memory"},
-    {"id":"voice","name":"Voice Assistant","description":"Browser speech recognition and speech output"},
-    {"id":"notes","name":"Cloud Notes","description":"Save and manage notes on the server"},
-    {"id":"documents","name":"Document Help","description":"Ask AI to explain and summarize provided text"},
-    {"id":"universe","name":"3D Universe","description":"Animated ROHIT AI dashboard"},
-    {"id":"pc","name":"PC Companion","description":"Permission-based local command planning"}
+    {"id":"chat","name":"Gemini AI Chat","description":"Working Hindi and English Gemini conversation"},
+    {"id":"memory","name":"Conversation Memory","description":"Recent conversation history and saved profile preferences"},
+    {"id":"voice","name":"Voice Assistant","description":"Browser speech recognition and speech synthesis"},
+    {"id":"notes","name":"Cloud Notes","description":"Save, view and delete notes through the server API"},
+    {"id":"calculator","name":"Calculator","description":"Basic arithmetic through the existing assistant"},
+    {"id":"daily","name":"Your World","description":"Gemini-generated daily learning updates"},
+    {"id":"pc","name":"PC Companion","description":"Command planning only; Windows remote execution is not connected"}
 ]
 
 def get_sid():
@@ -87,3 +87,41 @@ def pro_notes():
     data[sid] = updated
     write_store(data)
     return jsonify({"deleted": len(updated) != len(notes)})
+
+
+# ROHIT MEMORY MANAGEMENT API
+@professional_bp.route("/api/pro/memory", methods=["GET", "DELETE"])
+def pro_memory():
+    sid = get_sid()
+    memory_file = Path(__file__).parent / "memory.json"
+    profile_file = Path(__file__).parent / "profile.json"
+
+    def read_json(path):
+        try:
+            value = json.loads(path.read_text(encoding="utf-8"))
+            return value if isinstance(value, dict) else {}
+        except (OSError, ValueError):
+            return {}
+
+    history_data = read_json(memory_file)
+    profile_data = read_json(profile_file)
+    profiles = profile_data.get("profiles", {})
+    profile = profiles.get(sid, {}) if isinstance(profiles, dict) else {}
+
+    if request.method == "GET":
+        history = history_data.get(sid, [])
+        if not isinstance(history, list):
+            history = []
+        return jsonify({
+            "messages": history[-10:],
+            "profile": {
+                "name": profile.get("name", "") if isinstance(profile, dict) else "",
+                "preferences": profile.get("preferences", []) if isinstance(profile, dict) else []
+            }
+        })
+
+    history_data.pop(sid, None)
+    temp = memory_file.with_suffix(".tmp")
+    temp.write_text(json.dumps(history_data, ensure_ascii=False), encoding="utf-8")
+    os.replace(temp, memory_file)
+    return jsonify({"cleared": True})

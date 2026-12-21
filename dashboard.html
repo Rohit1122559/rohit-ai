@@ -1008,5 +1008,266 @@ body > *:not(#rohit-universe-bg){
 })();
 </script>
 
+
+<!-- ROHIT_MASTER_WORKSPACE_V2 -->
+<style>
+#rohit-workspace{position:fixed;inset:0;z-index:100001;display:none;
+ background:rgba(1,7,17,.94);backdrop-filter:blur(18px);
+ color:#e9f8ff;padding:16px;overflow:auto}
+#rw-card{width:min(760px,100%);min-height:55vh;margin:3vh auto;
+ border:1px solid #258cae;border-radius:20px;padding:20px;
+ background:linear-gradient(145deg,#0b2233,#06101d);
+ box-shadow:0 0 40px #087bff33}
+#rw-card h2{color:#8beaff;margin:4px 0 16px}
+#rw-card p{line-height:1.65;color:#c7dce8}
+.rw-row{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.rw-btn{border:1px solid #277e9d;border-radius:11px;padding:11px 14px;
+ background:#102d43;color:#eafaff;cursor:pointer}
+.rw-field{width:100%;padding:12px;border-radius:10px;
+ border:1px solid #2c6078;background:#061522;color:white;margin:7px 0}
+.rw-item{padding:12px;margin:9px 0;border:1px solid #24485c;
+ border-radius:12px;background:#0a1a28;overflow-wrap:anywhere}
+#rohit-mobile-nav{display:none}
+@media(max-width:650px){
+ #rohit-mobile-nav{position:fixed;display:flex;left:7px;right:7px;bottom:7px;
+ z-index:99990;justify-content:space-around;gap:3px;padding:7px;
+ border:1px solid #28637a;border-radius:16px;
+ background:rgba(4,17,29,.96);backdrop-filter:blur(14px)}
+ #rohit-mobile-nav button{flex:1;min-width:0;padding:10px 3px;
+ border:0;border-radius:10px;background:#102d43;color:#e8faff;
+ font-size:10px}
+ body{padding-bottom:75px}
+ #rohit-pro-launch{bottom:83px!important}
+ #rw-card{margin:0 auto;padding:15px}
+}
+body.rw-light{--bg:#eaf5fb;--text:#102a3a}
+body.rw-light .center{background:#eaf5fb;color:#102a3a}
+</style>
+<nav id="rohit-mobile-nav" aria-label="ROHIT AI navigation">
+ <button data-rw="Home">⌂<br>Home</button>
+ <button data-rw="Memory">🧠<br>Memory</button>
+ <button data-rw="Skills">⚡<br>Skills</button>
+ <button data-rw="Voice Chat">🎤<br>Voice</button>
+ <button data-rw="Menu">☰<br>More</button>
+</nav>
+<section id="rohit-workspace" aria-label="ROHIT AI workspace">
+ <div id="rw-card">
+  <div class="rw-row" style="justify-content:space-between">
+   <strong>ROHIT AI WORKSPACE</strong>
+   <button class="rw-btn" id="rw-close">✕ Close</button>
+  </div>
+  <div id="rw-content"></div>
+ </div>
+</section>
+<script>
+(function(){
+ if(window.rohitMasterV2Ready)return;
+ window.rohitMasterV2Ready=true;
+
+ const workspace=document.getElementById("rohit-workspace");
+ const content=document.getElementById("rw-content");
+ const right=document.querySelector(".right");
+ const $=id=>document.getElementById(id);
+
+ function node(tag,text,cls){
+  const e=document.createElement(tag);
+  if(text!==undefined)e.textContent=text;
+  if(cls)e.className=cls;
+  return e;
+ }
+ function button(label,fn){
+  const b=node("button",label,"rw-btn");
+  b.type="button";b.addEventListener("click",fn);return b;
+ }
+ function row(){return node("div",undefined,"rw-row")}
+ async function api(url,options){
+  const r=await fetch(url,options||{});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw Error(d.error||"Server error "+r.status);
+  return d;
+ }
+ function heading(name,desc){
+  content.replaceChildren(node("h2",name));
+  if(desc)content.appendChild(node("p",desc));
+ }
+ function close(){
+  workspace.style.display="none";
+  if(right){
+   ["voiceLanguage","voiceOutput"].forEach(id=>{
+    const e=$(id);if(e)right.appendChild(e);
+   });
+  }
+ }
+ function open(){workspace.style.display="block";}
+ function setActive(name){
+  document.querySelectorAll(".nav button").forEach(b=>{
+   b.classList.toggle("active",b.textContent.toLowerCase().includes(name.toLowerCase()));
+  });
+ }
+
+ async function memory(){
+  heading("🧠 Memory","Your recent conversation and saved profile information.");
+  const area=node("div","Loading memory...");
+  content.appendChild(area);
+  try{
+   const d=await api("/api/pro/memory");
+   area.replaceChildren();
+   const profile=d.profile||{};
+   area.appendChild(node("div","Name: "+(profile.name||"Not saved"),"rw-item"));
+   (profile.preferences||[]).forEach(x=>area.appendChild(node("div","Saved preference: "+x,"rw-item")));
+   if(!d.messages||!d.messages.length){
+    area.appendChild(node("p","No saved conversation messages found."));
+   }else{
+    d.messages.forEach(m=>{
+     area.appendChild(node("div",(m.role==="user"?"You: ":"ROHIT AI: ")+(m.text||""),"rw-item"));
+    });
+   }
+   content.appendChild(button("Refresh memory",memory));
+   content.appendChild(button("Clear conversation history",async()=>{
+    if(!confirm("Clear your saved conversation history?"))return;
+    try{await api("/api/pro/memory",{method:"DELETE"});memory();}
+    catch(e){alert(e.message);}
+   }));
+  }catch(e){area.textContent="Memory could not load: "+e.message;}
+ }
+
+ async function skills(){
+  heading("⚡ Skills","These are the functions currently exposed by your deployed assistant.");
+  const area=node("div","Loading skills...");
+  content.appendChild(area);
+  try{
+   const d=await api("/api/pro/skills");
+   area.replaceChildren();
+   (d.skills||[]).forEach(x=>{
+    const item=node("div",undefined,"rw-item");
+    item.append(node("strong",x.name),node("p",x.description));
+    area.appendChild(item);
+   });
+  }catch(e){area.textContent=e.message;}
+ }
+
+ async function notes(){
+  heading("📝 Cloud Notes","Notes are saved using the ROHIT AI server API.");
+  const input=node("textarea");input.className="rw-field";
+  input.rows=3;input.maxLength=4000;input.placeholder="Write a note...";
+  content.appendChild(input);
+  const list=node("div","Loading notes...");
+  content.appendChild(button("Save note",async()=>{
+   try{
+    await api("/api/pro/notes",{method:"POST",
+     headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({text:input.value})});
+    input.value="";await load();
+   }catch(e){alert(e.message);}
+  }));
+  content.appendChild(list);
+  async function load(){
+   const d=await api("/api/pro/notes");
+   list.replaceChildren();
+   if(!d.notes.length){list.textContent="No notes saved.";return;}
+   d.notes.slice().reverse().forEach(n=>{
+    const item=node("div",undefined,"rw-item");
+    item.appendChild(node("p",n.text));
+    item.appendChild(button("Delete",async()=>{
+     try{await api("/api/pro/notes",{method:"DELETE",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({id:n.id})});await load();}
+     catch(e){alert(e.message);}
+    }));
+    list.appendChild(item);
+   });
+  }
+  try{await load();}catch(e){list.textContent=e.message;}
+ }
+
+ function home(){
+  heading("ROHIT AI","Your personal AI control center.");
+  const r=row();
+  [["Memory",memory],["Skills",skills],["Cloud Notes",notes],
+   ["Your World",world],["Voice Chat",voice],["Character",character],
+   ["Settings",settings],["PC Remote",remote]].forEach(([label,fn])=>{
+    r.appendChild(button(label,fn));
+   });
+  content.appendChild(r);
+  content.appendChild(node("p","Gemini: connected when the server health endpoint reports it configured. PC remote is not paired yet."));
+ }
+ async function world(){
+  heading("🌌 Your World","Daily learning updates generated by Gemini.");
+  const area=node("div","Loading daily updates...");
+  content.appendChild(area);
+  try{
+   const d=await api("/your-world",{method:"POST",
+    headers:{"Content-Type":"application/json"},body:"{}"});
+   area.textContent=d.updates||"No updates returned.";
+  }catch(e){area.textContent="Could not load updates: "+e.message;}
+ }
+ function voice(){
+  heading("🎧 Voice Chat","Use your browser microphone and speech output.");
+  ["voiceLanguage","voiceOutput"].forEach((id,i)=>{
+   const e=$(id);
+   if(e){
+    content.appendChild(node("p",i?"Reply voice":"Recognition language"));
+    content.appendChild(e);
+   }
+  });
+  const r=row();
+  r.append(button("Start Listening",()=>listen()));
+  r.append(button("Stop Voice",()=>stopVoice()));
+  r.append(button("Read Last Answer",()=>speak()));
+  content.appendChild(r);
+ }
+ function character(){
+  heading("🎭 Character","Choose a local interface preference.");
+  const select=node("select");select.className="rw-field";
+  [["friendly","Friendly"],["clear","Clear and direct"],["teacher","Step-by-step teacher"]]
+   .forEach(([v,t])=>{const o=node("option",t);o.value=v;select.appendChild(o);});
+  select.value=localStorage.getItem("rohit_character_style")||"friendly";
+  select.addEventListener("change",()=>localStorage.setItem("rohit_character_style",select.value));
+  content.append(node("p","Interface preference (does not change the Gemini system prompt yet)."),select);
+ }
+ function settings(){
+  heading("⚙️ Settings","Preferences saved in this browser.");
+  content.appendChild(button("Toggle light / dark theme",()=>{
+   document.body.classList.toggle("rw-light");
+   localStorage.setItem("rohit_theme",document.body.classList.contains("rw-light")?"light":"dark");
+  }));
+  content.appendChild(button("Stop all voice output",()=>stopVoice()));
+  content.appendChild(node("p","Microphone permission is controlled by your browser. Notes and preferences may be affected by browser storage or free-host storage limits."));
+ }
+ function remote(){
+  heading("⌁ ROHIT AI Remote","Device connection status");
+  content.appendChild(node("div","NOT CONNECTED","rw-item"));
+  content.appendChild(node("p","A Windows companion must be installed and securely paired on the target PC before remote actions can work. This panel does not claim a live connection."));
+ }
+ function menu(){
+  heading("ROHIT AI Navigation","Open a workspace section.");
+  const r=row();
+  [["Home",home],["Memory",memory],["Skills",skills],["Character",character],
+   ["Your World",world],["Voice Chat",voice],["Cloud Notes",notes],
+   ["Settings",settings],["PC Remote",remote]].forEach(([n,f])=>r.appendChild(button(n,f)));
+  content.appendChild(r);
+ }
+
+ const panels={"Home":home,"Memory":memory,"Skills":skills,
+  "Character":character,"Your World":world,"Voice Chat":voice,
+  "Settings":settings,"Quick Notes":notes,"PC Remote":remote,"Menu":menu};
+
+ window.showPanel=function(name,source){
+  if(name==="Home"){close();setActive("Home");return;}
+  const fn=panels[name]||menu;
+  open();setActive(name);
+  fn();
+ };
+ document.querySelectorAll("#rohit-mobile-nav button").forEach(b=>{
+  b.addEventListener("click",()=>window.showPanel(b.dataset.rw));
+ });
+ $("rw-close").addEventListener("click",close);
+ workspace.addEventListener("click",e=>{if(e.target===workspace)close();});
+
+ const theme=localStorage.getItem("rohit_theme");
+ if(theme==="light")document.body.classList.add("rw-light");
+})();
+</script>
+
 </body>
 </html>
