@@ -17,8 +17,21 @@ from google import genai
 from pc_companion import plan_command
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY", "local-development-secret-change-me")
-client = genai.Client(api_key=os.environ.get("GEMINI_API_KEY"))
+# Production deployments should set FLASK_SECRET_KEY and GEMINI_API_KEY in Render.
+# Never put either secret in source control or send it in chat.
+app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32)
+app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
+
+@app.get("/health")
+def health():
+    """Non-secret deployment health check."""
+    return jsonify({
+        "status": "ok",
+        "service": "ROHIT AI",
+        "gemini_configured": bool(GEMINI_API_KEY)
+    })
 
 def load_memory(session_id):
     try:
@@ -350,6 +363,8 @@ def ask():
 
     else:
         try:
+            if client is None:
+                return jsonify({"answer": "Gemini abhi configure nahi hai. Render Environment mein GEMINI_API_KEY set karke service redeploy karein."}), 503
             history = load_memory(session_id)
             history.append({"role": "user", "text": q})
 
@@ -415,14 +430,16 @@ def ask():
 
             history.append({"role": "assistant", "text": answer})
             save_memory(session_id, history)
-        except Exception as e:
+        except Exception:
             app.logger.exception("Gemini request failed")
-            answer = "Gemini Error: " + str(e)
+            answer = "Gemini se abhi response nahi mil paaya. Internet ya server status check karke dobara try karein."
     return jsonify({"answer": answer})
 
 
 @app.route("/your-world", methods=["POST"])
 def your_world():
+    if client is None:
+        return jsonify({"updates": "Gemini abhi configure nahi hai."}), 503
     try:
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",

@@ -1221,13 +1221,26 @@ function getFriendlyVoice(lang){
  const base = target.split("-")[0];
 
  const preferred = voices.filter(v =>
-  v.lang.toLowerCase().startsWith(base)
+  v.lang && v.lang.toLowerCase().startsWith(base)
  );
 
  preferred.sort((a,b) => {
-  const aExact = a.lang.toLowerCase() === target ? 1 : 0;
-  const bExact = b.lang.toLowerCase() === target ? 1 : 0;
-  return bExact - aExact;
+  const score = v => {
+   const locale = v.lang.toLowerCase();
+   const name = v.name.toLowerCase();
+   let points = 0;
+
+   if(locale === target) points += 100;
+   else if(locale.startsWith(base)) points += 40;
+
+   if(/google|microsoft/.test(name)) points += 15;
+   if(/natural|neural|premium|enhanced/.test(name)) points += 30;
+   if(/default/.test(name)) points += 5;
+
+   return points;
+  };
+
+  return score(b) - score(a);
  });
 
  return preferred[0] || null;
