@@ -3,1271 +3,493 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050914">
-<title>ROHIT AI | Personal AI System</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<title>ROHIT AI | Virtual World</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#36bfff;--cyan:#8ceaff;--bg:#030916;--panel:#0b1930;--line:#17466a}
+body{margin:0;background:var(--bg);color:#e5f5ff;font-family:Arial,sans-serif;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 50% 35%,#10345c 0%,#061326 48%,#020610 100%)}
+.stars{position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#8ceaff 1px,transparent 1px),radial-gradient(#397bb0 1px,transparent 1px);background-size:83px 83px,127px 127px;background-position:0 0,40px 60px;animation:drift 35s linear infinite;opacity:.38}
+@keyframes drift{to{background-position:300px 200px,200px 300px}}
+header{height:68px;padding:0 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #24507888;background:#061326aa;backdrop-filter:blur(12px);position:relative;z-index:5}
+.logo{font-size:21px;font-weight:900;letter-spacing:2px;color:var(--cyan);text-shadow:0 0 16px #36bfff}
+.status{font-size:11px;color:#62f5c2;letter-spacing:1px}
+main{max-width:1250px;margin:auto;padding:20px 16px 90px}
+.hero{text-align:center;padding:12px 0 0}
+.eyebrow{font-size:11px;letter-spacing:5px;color:#66cfff}
+h1{font-size:clamp(30px,7vw,55px);margin:10px 0;background:linear-gradient(90deg,#fff,#56cfff,#9d9aff);background-clip:text;color:transparent}
+.subtitle{color:#9bb4d0;font-size:14px}
+.world{height:285px;display:grid;place-items:center;position:relative;overflow:hidden}
+.orb{width:155px;height:155px;border-radius:50%;position:relative;background:radial-gradient(circle at 35% 30%,#d7ffff 0%,#55d8ff 9%,#1675d2 30%,#071a51 65%,#020818 100%);box-shadow:0 0 25px #35bfff,0 0 75px #087bff88,inset -15px -15px 35px #02091b;animation:pulse 3s ease-in-out infinite}
+.orb:before{content:"";position:absolute;inset:-22px;border:2px solid #60d8ff99;border-radius:50%;transform:rotateX(68deg);box-shadow:0 0 22px #26aaff}
+.orb:after{content:"";position:absolute;inset:-38px;border:1px solid #51aaff88;border-radius:50%;transform:rotateY(68deg) rotateX(20deg);animation:spin 12s linear infinite}
+.ring{position:absolute;width:235px;height:75px;border:2px solid #50cfff88;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 20px #168cff77;animation:spin 15s linear infinite}
+.ring.two{width:265px;height:105px;transform:rotate(55deg);animation-direction:reverse;opacity:.6}
+@keyframes pulse{50%{transform:scale(1.07);filter:brightness(1.3)}}
+@keyframes spin{to{rotate:360deg}}
+.core-label{position:absolute;bottom:12px;text-align:center;font-size:11px;letter-spacing:4px;color:#8ceaff}
+.world-status{color:#62f5c2;font-size:11px;letter-spacing:2px;margin-top:-7px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 275px;gap:17px;margin-top:24px}
+.panel{background:linear-gradient(145deg,#0d2039eF,#071326ee);border:1px solid #245078;border-radius:17px;padding:17px;box-shadow:0 10px 35px #0005}
+.panel-title{font-size:13px;letter-spacing:2px;color:#8ceaff;margin:0 0 14px}
+#chat{height:260px;overflow:auto;padding:5px}
+.msg{padding:12px 14px;margin:9px 0;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:14px}
+.user{background:#123d60;margin-left:12%;border:1px solid #286b9a}
+.ai{background:#10243a;margin-right:8%;border:1px solid #244969}
+.chat-input{display:flex;gap:8px;margin-top:12px}
+input,textarea,select{background:#08182c;color:white;border:1px solid #285477;border-radius:10px;padding:12px;min-width:0}
+.chat-input input{flex:1;width:100%}
+button{cursor:pointer;border:1px solid #328bc0;background:linear-gradient(135deg,#124c79,#102b4b);color:#dff8ff;padding:11px 15px;border-radius:10px;font-weight:700}
+button:hover{filter:brightness(1.25);box-shadow:0 0 15px #168cff55}
+button:disabled{opacity:.5;cursor:wait}
+.tools{display:grid;gap:10px}
+.tool{padding:13px;border:1px solid #214a6c;background:#0c2038;border-radius:12px;text-align:left}
+.tool strong{display:block;color:#9deaff;margin-bottom:4px}
+.tool small{color:#9bb4d0}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.controls select{flex:1}
+#world-output{white-space:pre-wrap;line-height:1.5;color:#c9e9ff}
+footer{text-align:center;color:#6787a5;font-size:11px;margin-top:25px}
 
-<style id="rohit-professional-dashboard-v3">
-:root{color-scheme:dark;--bg:#050b12;--panel:#0b1822;--panel2:#0a141d;--line:rgba(93,204,220,.20);--cyan:#69e8f2;--blue:#4b9fff;--text:#eaf7fb;--muted:#8daab7;--green:#7de8bf}
-*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#285563 transparent}
-html,body{margin:0;min-height:100%;width:100%;overflow-x:hidden}
-body{font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--text);background:radial-gradient(ellipse at 50% 0%,rgba(17,92,112,.25),transparent 42%),radial-gradient(ellipse at 50% 100%,rgba(25,75,130,.18),transparent 48%),var(--bg)}
-body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.20;background-image:linear-gradient(rgba(104,210,225,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(104,210,225,.045) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(#000,transparent 88%)}
-button,input,select,textarea{font:inherit}button{cursor:pointer}
-.app{display:grid;grid-template-columns:220px minmax(0,1fr) 248px;align-items:start;gap:14px;width:min(1600px,100%);min-height:100vh;margin:0 auto;padding:16px}
-.panel{min-width:0;border:1px solid var(--line);border-radius:20px;background:linear-gradient(155deg,rgba(13,29,40,.94),rgba(5,13,21,.96));box-shadow:0 18px 55px rgba(0,0,0,.27),inset 0 1px rgba(255,255,255,.035);backdrop-filter:blur(18px)}
-.left,.right{position:sticky;top:14px;max-height:calc(100dvh - 28px);overflow-y:auto;padding:17px;z-index:5}
-.brand{font-size:23px;font-weight:850;letter-spacing:2.5px;color:#a5f5f7;text-shadow:0 0 18px rgba(49,220,231,.35)}
-.small{font-size:10px;letter-spacing:1.4px;color:var(--muted)}
-.side-title{margin:25px 0 12px;color:#79aab9;font-size:10px;font-weight:750;letter-spacing:1.8px}
-.nav{display:grid;gap:7px;margin-top:20px}
-.nav button,.tool{width:100%;min-height:43px;padding:11px 12px;border:1px solid rgba(91,184,204,.17);border-radius:12px;background:rgba(16,39,51,.72);color:#d9edf2;text-align:left;transition:transform .18s,border-color .18s,background .18s,box-shadow .18s}
-.nav button:hover,.nav button.active,.tool:hover{border-color:var(--cyan);background:rgba(18,69,79,.75);box-shadow:0 0 18px rgba(45,210,224,.12);transform:translateY(-1px)}
-.status{font-size:11px;color:var(--green)}.dot{display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-.stat-card{margin-top:10px;padding:12px;border:1px solid rgba(84,176,194,.2);border-radius:12px;background:rgba(12,39,49,.6)}.stat-card strong{display:block;margin-top:5px;color:var(--cyan);font-size:15px;overflow-wrap:anywhere}
-.center{min-width:0;min-height:calc(100vh - 32px);padding:17px;overflow:hidden;background:linear-gradient(160deg,rgba(8,20,29,.96),rgba(4,11,18,.97))}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 2px 14px;border-bottom:1px solid rgba(97,183,199,.16)}.top strong{font-size:12px;letter-spacing:1.8px;color:#e2f8fa}
-.pill{padding:7px 10px;border:1px solid rgba(100,224,194,.25);border-radius:30px;background:rgba(23,94,91,.13);color:#8cebc9;font-size:10px;white-space:nowrap}
-.stonic-menu{padding:9px 13px;border:1px solid rgba(92,199,214,.32);border-radius:11px;background:#102d39;color:#dffaff}
-.daily-grid{display:none!important}
-.hero{position:relative;display:flex;min-height:0;margin:12px 0;padding:8px 0 18px;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(69,190,207,.12);border-radius:18px;background:radial-gradient(ellipse at 50% 52%,rgba(20,126,145,.13),transparent 62%)}
-.hero:before{content:"";position:absolute;width:min(68vw,480px);height:min(68vw,480px);border-radius:50%;background:rgba(25,199,216,.07);filter:blur(65px);pointer-events:none}
-#three-container{position:relative;width:min(56vw,390px);height:min(56vw,390px);max-width:100%;margin:0 auto;z-index:2;pointer-events:none;transition:filter .3s}#three-container canvas{display:block;width:100%;height:100%}
+#workspace{display:none;position:fixed;inset:0;z-index:100;background:rgba(2,8,23,.96);backdrop-filter:blur(22px);overflow:auto;padding:clamp(8px,2vw,24px);color:#e8f5ff}
+.ws-box{max-width:1250px;margin:10px auto;background:linear-gradient(145deg,#0b1930,#071323);border:1px solid #23608c;border-radius:24px;padding:clamp(13px,2vw,25px);min-height:90vh;box-shadow:0 20px 90px #0009,0 0 35px #087bd522}
+.ws-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 4px 18px;border-bottom:1px solid #244761}
+.ws-head h2{color:#8ceaff;font-size:clamp(18px,3vw,25px);letter-spacing:1.5px}
+.ws-head button,.ws-nav button,#ws-content button{border:1px solid #28618a;background:linear-gradient(135deg,#123353,#0a2039);color:#dff7ff;border-radius:11px;padding:11px 15px;cursor:pointer;transition:.2s}
+.ws-head button:hover,.ws-nav button:hover,#ws-content button:hover{border-color:#39d9ff;box-shadow:0 0 18px #168cff55;transform:translateY(-2px)}
+.ws-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px;margin:18px 0}
+.ws-nav button{min-height:45px;font-weight:700;letter-spacing:.3px}
+#ws-content{padding:clamp(14px,2vw,25px);background:linear-gradient(145deg,#091a2e,#06111f);border:1px solid #1d4565;border-radius:17px;min-height:390px;overflow-wrap:anywhere;box-shadow:inset 0 0 25px #06101d}
+#ws-content h3{font-size:22px;color:#8ceaff;margin:4px 0 18px}
+#ws-content p{color:#b4cce0;line-height:1.7}
+.ws-item{padding:15px;margin:11px 0;background:linear-gradient(120deg,#102b45,#0b1c31);border:1px solid #245477;border-radius:13px;white-space:pre-wrap;line-height:1.6;color:#d9efff}
+#ws-content textarea,#ws-content input,#ws-content select{box-sizing:border-box;width:100%;padding:13px;margin:8px 0;background:#061426;color:#eaf8ff;border:1px solid #285477;border-radius:10px}
+#ws-content textarea{min-height:125px;resize:vertical}
+#ws-content button{margin:5px 5px 5px 0}
+#workspace.light .ws-box{background:#edf5ff;color:#14283e}
+#workspace.light #ws-content{background:#fff;color:#14283e}
+#workspace.light .ws-item{background:#e7f0fb;color:#14283e}
+#workspace.light input,#workspace.light textarea,#workspace.light select{background:#fff;color:#14283e}
+#workspace-launch{position:fixed;right:17px;bottom:17px;z-index:20;border-radius:30px;box-shadow:0 0 25px #168cff88;padding:14px 22px;font-weight:800;letter-spacing:1px}
+@media(max-width:750px){.layout{grid-template-columns:1fr}.world{height:255px}.orb{width:130px;height:130px}.ring{width:200px}.panel{padding:13px}header{padding:0 13px}.status{font-size:9px}#chat{height:230px}}
+</style>
 
-@keyframes rohitCorePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
-.hero:after{content:"";position:absolute;left:20%;bottom:13%;width:60%;height:9%;border:2px solid rgba(71,225,237,.72);border-radius:50%;box-shadow:0 0 12px rgba(40,218,235,.55),0 0 32px rgba(22,139,255,.24),inset 0 0 15px rgba(38,205,230,.22);transform:perspective(180px) rotateX(20deg);pointer-events:none;z-index:1}
-.hero h1,.hero p,.hero .start{position:relative;z-index:3;left:auto;right:auto;bottom:auto;transform:none;width:auto;text-align:center}
-.hero h1{margin:0;color:#c9fbff;font-size:clamp(22px,3vw,30px);letter-spacing:5px;text-shadow:0 0 14px rgba(59,224,238,.55),0 0 34px rgba(37,152,255,.25)}
-.hero p{margin:7px 0 0;color:#91b5c1;font-size:10px;letter-spacing:2px;white-space:normal}
-.hero .start{margin:14px 0 0;padding:11px 23px;border:1px solid #50d8e6;border-radius:12px;background:linear-gradient(110deg,#116d7b,#15548b);color:#fff;box-shadow:0 7px 24px rgba(0,166,200,.18);transition:filter .2s,transform .2s}.hero .start:hover{filter:brightness(1.15);transform:translateY(-1px)}
-.chat-heading{display:flex;align-items:center;justify-content:space-between;margin:10px 3px 8px}.chat-heading .section-label{display:block;margin:0;color:#9bc3cf;font-size:10px;font-weight:750;letter-spacing:1.7px}.chat-live{font-size:10px;letter-spacing:1.3px;color:#80e7c2}
-.messages{display:flex;width:100%;height:clamp(190px,30vh,340px);min-height:170px;max-height:42vh;margin:0;padding:16px;flex-direction:column;gap:11px;overflow:auto;border:1px solid rgba(86,181,199,.22);border-radius:16px;background:rgba(3,12,18,.86);backdrop-filter:blur(12px);text-align:left;white-space:normal;line-height:1.6;color:#d9efff;font-size:14px}
-.chat-message{max-width:88%;padding:11px 14px;border-radius:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}.chat-message.user{align-self:flex-end;border:1px solid rgba(83,191,239,.35);background:linear-gradient(120deg,#125b7d,#174a75);color:white}.chat-message.ai{align-self:flex-start;border:1px solid rgba(83,194,207,.2);background:rgba(17,43,54,.9);color:#d9efff}
-.controls{display:flex;width:100%;align-items:center;gap:8px;margin:10px 0 0;padding:8px;border:1px solid rgba(85,183,200,.2);border-radius:15px;background:rgba(10,27,36,.9)}
-.controls input{min-width:0;flex:1;padding:13px;border:1px solid #25444d;border-radius:11px;outline:none;background:#071820;color:#f1fcff}.controls input:focus,.note:focus{border-color:var(--cyan)}.controls input::placeholder{color:#7695a0}
-.controls button{min-width:42px;min-height:42px;padding:9px;border:1px solid rgba(91,224,231,.3);border-radius:11px;background:linear-gradient(145deg,#126b78,#14527a);color:white}.controls button:hover{filter:brightness(1.18)}
-.footer{padding:12px 0 0;color:#668894;font-size:9px;letter-spacing:1px;text-align:center}.right h3{margin:7px 0 15px;color:#8debf0;font-size:11px;letter-spacing:1.6px}.tool{display:block;margin:9px 0;text-align:center;font-size:12px}.right select{color:#eaf7fb}.note{width:100%;height:125px;padding:12px;border:1px solid #25444d;border-radius:12px;resize:vertical;background:#071820;color:white;font:inherit;font-size:13px}.activity{font-size:12px;line-height:1.8;color:#9bb8ce}
-#rohitPanelOverlay{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(2,8,25,.82);backdrop-filter:blur(12px)}#rohitPanelCard{width:min(620px,100%);max-height:86dvh;overflow:auto;padding:24px;border:1px solid #4ccbd9;border-radius:18px;background:linear-gradient(145deg,#0b202b,#06111b);color:#eaf4ff;box-shadow:0 0 35px rgba(8,123,255,.2)}#rohitPanelCard h2{color:#8debf0}#rohitPanelCard p{line-height:1.7;color:#c5d6ed}#rohitPanelCard button{padding:11px 15px;margin:8px 6px 0 0;border:1px solid #168cff;border-radius:9px;background:#102c50;color:white}
-.virtual-girl,.virtual-portrait{display:none!important}
-@media(max-width:1050px){.app{grid-template-columns:175px minmax(0,1fr)}.right{position:relative;top:auto;grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:none}.right h3{margin-top:8px}}
-@media(max-width:650px){
- .app{display:flex;flex-direction:column;gap:8px;padding:8px}
- .left,.right{display:none!important}
- .center{order:1;width:100%;min-height:0;padding:10px;border-radius:18px}
- .top{padding:7px 2px 11px;gap:6px}.top strong{font-size:10px;letter-spacing:1.1px}.pill{padding:6px 7px;font-size:8px}.stonic-menu{padding:8px 10px;font-size:10px}
- .hero{margin:8px 0 10px;padding:5px 0 12px}.hero:after{left:13%;bottom:12%;width:74%;height:8%}#three-container{width:min(72vw,300px);height:min(72vw,300px)}.hero h1{font-size:20px;letter-spacing:3px}.hero p{font-size:8px;letter-spacing:1.3px}.hero .start{margin-top:10px;padding:9px 18px;font-size:11px}
- .chat-heading{margin:8px 2px 7px}.messages{height:clamp(165px,25vh,235px);min-height:155px;max-height:30vh;padding:12px;font-size:13px}.chat-message{max-width:94%;padding:10px 12px;font-size:13px}
- .controls{gap:5px;margin-top:8px;padding:6px}.controls input{padding:11px 9px;font-size:12px}.controls button{min-width:36px;min-height:38px;padding:8px;font-size:13px}.footer{padding-top:9px;font-size:8px}
- #rohitPanelOverlay{padding:10px}#rohitPanelCard{max-height:88dvh;padding:18px}
-}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+<style id="ROHIT_VOICE_STUDIO_STYLE">
+#ws-content .ws-item label{display:block;margin:14px 0 7px;color:var(--cyan,#8ceaff)}
+#ws-content .ws-item input[type=range]{width:100%;accent-color:#36bfff}
+#ws-content .ws-item select{width:100%;padding:11px;margin:5px 0;border-radius:10px}
+#ws-content .ws-item button{margin:9px 5px 5px 0;padding:11px 16px;border-radius:10px;cursor:pointer}
+body.ai-speaking .orb{filter:brightness(1.5);transform:scale(1.06)}
+@media(max-width:600px){#ws-content .ws-item button{width:100%;margin:7px 0}}
+</style>
+
+
+<style id="rohit-premium-dashboard">
+/* ROHIT_FULL_DASHBOARD_PREMIUM_V1 */
+body{background:#10131b;color:#f3f5fa;font-family:Inter,Arial,sans-serif}
+body:before{background:radial-gradient(ellipse at 15% 0%,#263b46,transparent 42%),radial-gradient(ellipse at 90% 15%,#302344,transparent 38%),linear-gradient(145deg,#10131b,#171923 55%,#10151b)}
+header,.panel{background:linear-gradient(145deg,rgba(35,40,51,.94),rgba(22,27,36,.96));border:1px solid #aebed02b;border-radius:20px;box-shadow:0 14px 38px #0005;backdrop-filter:blur(16px)}
+header{padding-left:20px;padding-right:20px}
+main{max-width:1320px;padding-left:18px;padding-right:18px}
+.panel{padding:20px}
+.panel-title{letter-spacing:1.4px;color:#8fe6d4}
+.tool{background:linear-gradient(145deg,#252d39,#1b222d);border:1px solid #53627355;border-radius:15px;transition:transform .2s,border-color .2s}
+.tool:hover{transform:translateY(-3px);border-color:#78d8c8}
+button{border-radius:12px;transition:filter .2s,transform .2s}
+button:hover{filter:brightness(1.15)}
+input,textarea,select{border-radius:12px!important;background:#151c26!important;border:1px solid #566474!important;color:#f4f7fb!important}
+#chat,.ai{border-radius:15px}
+#workspace{backdrop-filter:blur(18px)}
+.ws-box{border-radius:22px;box-shadow:0 20px 70px #0009}
+#workspace-launch{border:1px solid #8fe6d4;background:linear-gradient(135deg,#236b68,#344b69);box-shadow:0 8px 28px #0006}
+footer{color:#a7b2c0;letter-spacing:1px}
+@media(max-width:750px){main{padding:12px}.panel{padding:15px;border-radius:16px}.tool{min-height:66px}header{padding-left:14px;padding-right:14px}}
 </style>
 </head>
 <body>
-<div class="app">
-
-<aside class="panel left">
-  <div class="brand">ROHIT AI</div>
-  <div class="small">PERSONAL AI SYSTEM</div>
-  <div class="side-title">NAVIGATION</div>
-  <div class="nav">
-    <button class="active" onclick="showPanel('Home',this)">⌂ Home</button>
-    <button onclick="showPanel('Memory',this)">🧠 Memory</button>
-    <button onclick="showPanel('Skills',this)">⚡ Skills</button>
-    <button onclick="showPanel('Character',this)">🎭 Character</button>
-    <button onclick="showPanel('Your World',this)">🌌 Your World</button>
-    <button onclick="showPanel('Voice Chat',this)">🎧 Voice Chat</button>
-    <button onclick="showPanel('Settings',this)">⚙️ Settings</button>
+<div class="stars"></div>
+<header>
+ <div class="logo">✦ ROHIT AI</div>
+ <div class="status">● SYSTEM ONLINE</div>
+</header>
+<main>
+ <section class="hero">
+  <div class="eyebrow">YOUR PERSONAL AI UNIVERSE</div>
+  <h1>WELCOME TO YOUR WORLD</h1>
+  <div class="subtitle">Intelligent assistance. One connected experience.</div>
+ </section>
+ <section class="world">
+  <div class="ring"></div><div class="ring two"></div><div class="orb"></div>
+  <div class="core-label">ROHIT AI CORE</div>
+ </section>
+ <div class="world-status">● CORE READY · GEMINI ENGINE</div>
+ <section class="layout">
+  <div class="panel">
+   <h3 class="panel-title">AI CONVERSATION</h3>
+   <div id="chat" aria-live="polite">
+    <div class="msg ai">Namaste! Main ROHIT AI hoon. Aaj main aapki kya help kar sakta hoon?</div>
+   </div>
+   <div class="chat-input">
+    <input id="question" placeholder="Ask ROHIT AI anything..." autocomplete="off">
+    <button id="send" onclick="ask()">SEND</button>
+   </div>
+   <div class="controls">
+    <select id="voiceLanguage">
+     <option value="hi-IN">Hindi</option>
+     <option value="en-IN">English India</option>
+     <option value="en-US">English US</option>
+    </select>
+    <button onclick="listen()">🎙 LISTEN</button>
+    <button onclick="stopVoice()">■ STOP</button>
+    <button onclick="speakLast()">🔊 SPEAK</button>
+   </div>
+   <div style="margin-top:12px;color:#8ca9c6;font-size:11px">
+    <label><input type="checkbox" id="voiceOutput" checked style="width:auto"> Speak AI replies</label>
+    <span id="voice-status" style="margin-left:10px">Voice ready</span>
+   </div>
   </div>
-  <div class="side-title">SYSTEM STATUS</div>
-  <div class="status"><span class="dot"></span>SYSTEM ONLINE</div>
-  <div class="stat-card"><span class="small">AI ENGINE</span><strong>ROHIT TAYAL</strong></div>
-  <div class="stat-card"><span class="small">INTERFACE</span><strong>ROHIT CORE</strong></div>
-</aside>
-
-<main class="panel center">
-  <div class="top">
-    <strong>AI CONTROL CENTER</strong>
-    <span class="pill">● POWERED BY ROHIT TAYAL</span>
-    <button class="stonic-menu" onclick="showPanel('Menu',this)">☰ Menu</button>
-  </div>
-
-  <section class="daily-grid">
-    <article class="daily-card">
-      <span>✦ ONE USEFUL UPDATE</span>
-      <h3>Your daily highlight</h3>
-      <p>Your useful updates will appear here.</p>
-    </article>
-    <article class="daily-card">
-      <span>◎ FOR YOUR GOALS</span>
-      <h3>Keep moving forward</h3>
-      <p>Suggestions and learning goals will appear here.</p>
-    </article>
-    <article class="daily-card">
-      <span>◷ TODAY'S SUMMARY</span>
-      <h3>Your day at a glance</h3>
-      <p>Your activity summary will appear here.</p>
-    </article>
-    <article class="daily-card remote-card">
-      <span>⌁ ROHIT AI REMOTE</span>
-      <h3>Connect your devices</h3>
-      <p>Phone-to-PC remote connection is planned for a future update.</p>
-    </article>
-  </section>
-
-  <section class="hero">
-    <div id="three-container"></div>
-    <h1>ROHIT AI</h1>
-    <p class="hero-subtitle">YOUR PERSONAL AI • ALWAYS LEARNING</p>
-    <button class="start" onclick="startAI()">▶ START AI</button>
-  </section>
-
-  <div class="chat-heading"><span class="section-label">ROHIT AI CHAT</span><span class="chat-live">● READY</span></div>
-  <div id="messages" class="messages">Namaste! Main ROHIT AI hoon. Aapki kya madad kar sakta hoon?</div>
-  <div class="controls">
-    <input id="question" placeholder="Ask anything to ROHIT AI...">
-    <button onclick="listen()" title="Speak">🎤</button>
-    <button onclick="ask()" title="Send">➤</button>
-    <button onclick="speak()" title="Listen">🔊</button>
-  </div>
-  <div class="footer">ROHIT AI CORE • PERSONAL INTELLIGENCE SYSTEM</div>
+  <aside class="panel">
+   <h3 class="panel-title">CONTROL CENTER</h3>
+   <div class="tools">
+    <button class="tool" onclick="openWorkspace('memory')"><strong>◈ MEMORY</strong><small>Conversation memory</small></button>
+    <button class="tool" onclick="openWorkspace('skills')"><strong>✧ SKILLS</strong><small>Available AI skills</small></button>
+    <button class="tool" onclick="openWorkspace('notes')"><strong>▤ CLOUD NOTES</strong><small>Your saved notes</small></button>
+    <button class="tool" onclick="loadWorld()"><strong>◎ YOUR WORLD</strong><small>Get your latest updates</small></button>
+    <button class="tool" onclick="openWorkspace('settings')"><strong>⚙ SETTINGS</strong><small>Workspace preferences</small></button>
+    <button class="tool" onclick="openWorkspace('remote')"><strong>⌘ PC REMOTE</strong><small>Pairing setup information</small></button>
+   </div>
+  </aside>
+ </section>
+ <section class="panel" style="margin-top:17px">
+  <h3 class="panel-title">YOUR WORLD UPDATES</h3>
+  <div id="world-output">Your updates will appear here.</div>
+ </section>
+ <footer>ROHIT AI · PERSONAL AI WORKSPACE · GEMINI POWERED</footer>
 </main>
 
-<aside class="panel right">
-  <h3>◉ VOICE CONTROL</h3>
-  <select id="voiceLanguage" class="tool" aria-label="Voice recognition language">
-    <option value="hi-IN">🇮🇳 Hindi</option>
-    <option value="en-IN">🇬🇧 English</option>
-  </select>
-  <label class="small" for="voiceOutput">REPLY VOICE</label>
-  <select id="voiceOutput" class="tool">
-    <option value="auto">Auto voice</option>
-  </select>
-  <button class="tool" onclick="listen()">🎤 START LISTENING</button>
-  <button class="tool" onclick="stopVoice()">⏹ STOP VOICE</button>
-  <button class="tool" onclick="speak()">🔊 READ LAST ANSWER</button>
-  <h3 style="margin-top:28px">📝 QUICK NOTES</h3>
-  <textarea class="note" id="notes" placeholder="Write your notes here..."></textarea>
-  <button class="tool" onclick="saveNote()">💾 SAVE NOTE</button>
-  <p class="small" id="noteStatus">Notes are saved on this device.</p>
-  <h3 style="margin-top:28px">◈ ACTIVITY</h3>
-  <div class="activity" id="activity">System initialized.<br>ROHIT TAYAL engine ready.<br>Waiting for your command.</div>
-</aside>
+<button id="workspace-launch" onclick="openWorkspace('home')">✦ WORKSPACE</button>
+
+<div id="workspace">
+ <div class="ws-box">
+  <div class="ws-head"><h2>✦ ROHIT AI WORKSPACE</h2><button onclick="closeWorkspace()">CLOSE ✕</button></div>
+  <nav class="ws-nav">
+   <button onclick="openWorkspace('home')">Home</button>
+   <button onclick="openWorkspace('memory')">Memory</button>
+   <button onclick="openWorkspace('skills')">Skills</button>
+   <button onclick="openWorkspace('notes')">Cloud Notes</button>
+   <button onclick="openWorkspace('world')">Your World</button>
+   <button onclick="openWorkspace('voice')">Voice</button>
+   <button onclick="openWorkspace('character')">Character</button>
+   <button onclick="openWorkspace('themes')">60 Themes</button>
+   <button onclick="openWorkspace('settings')">Settings</button>
+   <button onclick="openWorkspace('remote')">PC Remote</button>
+  </nav>
+  <div id="ws-content">Workspace ready.</div>
+ </div>
 </div>
 
 <script>
 let lastAnswer="";
-let voiceModeActive = false;
-let recognition = null;
-let isSpeaking = false;
-let isRequesting = false;
-let voiceSessionId = 0;
-function handlePCConfirmation(action, approved){
- const box=document.getElementById("messages");
- const msg=document.createElement("div");
- msg.className="chat-message ai";
- msg.textContent=approved ? "Permission confirmed for "+action+". PC action is not connected yet." : "PC request cancelled.";
- box.appendChild(msg);
- box.scrollTop=box.scrollHeight;
- activity(approved ? "Permission confirmed; no PC action executed." : "PC request cancelled.");
-}
+let recognition=null;
+let isRequesting=false;
 
-function showPCConfirmation(action, box){
- const row=document.createElement("div");
- row.className="chat-message ai";
- const prompt=document.createElement("p");
- prompt.textContent="Allow this PC request? ("+action+")";
- const yes=document.createElement("button");
- yes.type="button";
- yes.textContent="Yes";
- yes.addEventListener("click",()=>{
-  handlePCConfirmation(action,true);
-  row.remove();
- });
- const no=document.createElement("button");
- no.type="button";
- no.textContent="No";
- no.addEventListener("click",()=>{
-  handlePCConfirmation(action,false);
-  row.remove();
- });
- row.append(prompt,yes,no);
- box.appendChild(row);
- box.scrollTop=box.scrollHeight;
-}
+const chat=document.getElementById("chat");
+const questionInput=document.getElementById("question");
+const voiceStatus=document.getElementById("voice-status");
 
-function activity(text){
- document.getElementById("activity").innerText=text;
+function addMessage(text,role){
+ const div=document.createElement("div");
+ div.className="msg "+role;
+ div.textContent=text;
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+ return div;
 }
 async function ask(){
- const input=document.getElementById("question");
- const q=input.value.trim();
- if(!q || isRequesting)return;
-
- const sessionAtStart=voiceSessionId;
+ const q=questionInput.value.trim();
+ if(!q||isRequesting)return;
+ questionInput.value="";
+ addMessage(q,"user");
+ const pending=addMessage("ROHIT AI is thinking...","ai");
  isRequesting=true;
-
- const box=document.getElementById("messages");
-
- if(!box.dataset.chatStarted){
-  box.innerHTML="";
-  box.dataset.chatStarted="true";
- }
-
- function addMessage(role,text){
-  const msg=document.createElement("div");
-  msg.className="chat-message "+role;
-  msg.textContent=text;
-  box.appendChild(msg);
-  box.scrollTop=box.scrollHeight;
-  return msg;
- }
-
- addMessage("user","You: "+q);
- const thinking=addMessage("ai","ROHIT AI: Thinking...");
- input.value="";
- activity("Processing your request...");
-
+ document.getElementById("send").disabled=true;
  try{
-  const r=await fetch("/ask",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({question:q})
-  });
-  if(!r.ok)throw new Error("Server response: "+r.status);
-
-  const d=await r.json();
-  lastAnswer=d.answer||"No answer received";
-  thinking.textContent="ROHIT AI: "+lastAnswer;
-  if(d.pc_action && d.requires_confirmation){
-   showPCConfirmation(d.pc_action,box);
+  const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
+  const data=await res.json();
+  if(!res.ok)throw Error(data.error||"Server error "+res.status);
+  lastAnswer=data.answer||"No answer received.";
+  if(data.requires_confirmation){
+   let actionInfo="";
+   try{
+    actionInfo=typeof data.pc_action==="string"
+      ? data.pc_action
+      : JSON.stringify(data.pc_action,null,2);
+   }catch(e){actionInfo="PC action details unavailable";}
+   lastAnswer += "\\n\\n[PC ACTION NEEDS APPROVAL]\\n"
+     + actionInfo
+     + "\\nThis is only a suggestion. No PC action was executed. "
+     + "Approve actions separately through the trusted Windows Companion.";
   }
-  activity("Response received successfully.");
-  isRequesting=false;
-
-  if(sessionAtStart===voiceSessionId) speak();
- }catch(e){
-  thinking.textContent="ROHIT AI: Connection error. Please try again.";
-  activity("Connection error. Check your internet or server.");
-  isRequesting=false;
-
-  if(voiceModeActive && sessionAtStart===voiceSessionId){
-   setTimeout(()=>{if(voiceModeActive&&!isRequesting&&!isSpeaking)listen();},800);
-  }
- }
+  pending.textContent=lastAnswer;
+  if(document.getElementById("voiceOutput").checked)speakLast();
+ }catch(e){pending.textContent="Connection error: "+e.message;}
+ finally{isRequesting=false;document.getElementById("send").disabled=false;}
 }
-function startAI(){
- document.getElementById("question").focus();
- activity("ROHIT AI is ready. Ask your question.");
-}
+questionInput.addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
+
 function listen(){
- const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!Speech){
-  alert("Voice recognition is not supported in this browser.");
-  voiceModeActive=false;
-  return;
- }
-
- voiceModeActive=true;
- if(isSpeaking||isRequesting||recognition)return;
-
- const rec=new Speech();
- recognition=rec;
-
- const language=document.getElementById("voiceLanguage");
- rec.lang=language ? language.value : "hi-IN";
- rec.continuous=false;
- rec.interimResults=false;
-
- rec.onresult=e=>{
-  const transcript=e.results[0][0].transcript.trim();
-  if(!transcript)return;
-  document.getElementById("question").value=transcript;
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){voiceStatus.textContent="Voice recognition not supported in this browser.";return;}
+ stopVoice();
+ recognition=new SpeechRecognition();
+ recognition.lang=document.getElementById("voiceLanguage").value;
+ recognition.interimResults=false;
+ recognition.onstart=()=>voiceStatus.textContent="Listening...";
+ recognition.onresult=e=>{
+  questionInput.value=e.results[0][0].transcript;
+  voiceStatus.textContent="Voice received";
   ask();
  };
-
- rec.onerror=e=>{
-  activity("Voice recognition error: "+(e.error||"Try again."));
-  if(e.error==="not-allowed"||e.error==="service-not-allowed"){
-   voiceModeActive=false;
-  }
- };
-
- rec.onend=()=>{
-  if(recognition===rec)recognition=null;
-
-  if(voiceModeActive&&!isSpeaking&&!isRequesting){
-   setTimeout(()=>{
-    if(voiceModeActive&&!isSpeaking&&!isRequesting&&!recognition)listen();
-   },700);
-  }else if(!voiceModeActive){
-   activity("Voice conversation stopped.");
-  }
- };
-
- try{
-  rec.start();
-  activity(rec.lang==="hi-IN"?"Listening in Hindi...":"Listening in English...");
- }catch(e){
-  recognition=null;
-  activity("Could not start voice recognition. Try again.");
- }
+ recognition.onerror=e=>voiceStatus.textContent="Voice error: "+e.error;
+ recognition.onend=()=>{if(voiceStatus.textContent==="Listening...")voiceStatus.textContent="Voice stopped";};
+ recognition.start();
 }
-
 function stopVoice(){
- voiceModeActive=false;
- voiceSessionId++;
-
- if(recognition){
-  const oldRecognition=recognition;
-  recognition=null;
-  oldRecognition.onend=null;
-  try{oldRecognition.stop();}catch(e){}
- }
-
+ if(recognition){try{recognition.stop();}catch(e){}recognition=null;}
  if(window.speechSynthesis)window.speechSynthesis.cancel();
-
- isSpeaking=false;
- document.body.classList.remove("ai-speaking");
- activity("Voice conversation stopped.");
+ voiceStatus.textContent="Voice stopped";
 }
-
-
-function populateVoiceOptions(){
- const select=document.getElementById("voiceOutput");
- if(!select || !window.speechSynthesis)return;
- const current=select.value || "auto";
- const voices=speechSynthesis.getVoices();
- select.innerHTML='<option value="auto">Auto voice</option>';
- voices.forEach((voice,index)=>{
-  const option=document.createElement("option");
-  option.value=voice.voiceURI || String(index);
-  option.textContent=voice.name+" ("+voice.lang+")";
-  select.appendChild(option);
- });
- if([...select.options].some(o=>o.value===current)){
-  select.value=current;
- }else{
-  select.value="auto";
- }
-}
-
-function getFriendlyVoice(lang){
- const voices = speechSynthesis.getVoices();
- const target = lang.toLowerCase();
- const base = target.split("-")[0];
-
- const preferred = voices.filter(v =>
-  v.lang && v.lang.toLowerCase().startsWith(base)
- );
-
- preferred.sort((a,b) => {
-  const score = v => {
-   const locale = v.lang.toLowerCase();
-   const name = v.name.toLowerCase();
-   let points = 0;
-
-   if(locale === target) points += 100;
-   else if(locale.startsWith(base)) points += 40;
-
-   if(/google|microsoft/.test(name)) points += 15;
-   if(/natural|neural|premium|enhanced/.test(name)) points += 30;
-   if(/default/.test(name)) points += 5;
-
-   return points;
-  };
-
-  return score(b) - score(a);
- });
-
- return preferred[0] || null;
-}
-speechSynthesis.onvoiceschanged = () => {
- populateVoiceOptions();
- activity("Voice options loaded.");
-};
-populateVoiceOptions();
-
-function speak(){
+function speakLast(){
  if(!lastAnswer)return;
- if(!window.speechSynthesis)return;
-
- speechSynthesis.cancel();
-
- const isHindi=/[\u0900-\u097F]/.test(lastAnswer);
- const lang=isHindi?"hi-IN":"en-GB";
-
- const s=new SpeechSynthesisUtterance(lastAnswer);
- s.lang=lang;
- s.rate=0.96;
- s.pitch=1.0;
-
- const output=document.getElementById("voiceOutput");
- const voices=speechSynthesis.getVoices();
- const selected=output && output.value!=="auto"
-  ? voices.find(v=>v.voiceURI===output.value)
-  : null;
-
- const voice=selected || getFriendlyVoice(lang);
- if(voice){
-  s.voice=voice;
-  s.lang=voice.lang || lang;
- }
-
- isSpeaking=true;
- document.body.classList.add("ai-speaking");
-
- s.onend=()=>{
-  isSpeaking=false;
-  document.body.classList.remove("ai-speaking");
-
-  if(voiceModeActive){
-   activity("Reply finished. Listening again...");
-   setTimeout(()=>{
-    if(voiceModeActive&&!isSpeaking&&!isRequesting&&!recognition)listen();
-   },700);
-  }else{
-   activity("Speech completed.");
-  }
- };
-
- s.onerror=()=>{
-  isSpeaking=false;
-  document.body.classList.remove("ai-speaking");
-
-  if(voiceModeActive){
-   setTimeout(()=>{
-    if(voiceModeActive&&!isSpeaking&&!isRequesting&&!recognition)listen();
-   },700);
-  }else{
-   activity("Speech stopped.");
-  }
- };
-
- speechSynthesis.speak(s);
-}
-
-
-function showPanel(name,button){
- document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
-
- let overlay=document.getElementById("rohitPanelOverlay");
-
- if(name==="Home"){
-  if(overlay)overlay.remove();
+ if(!window.speechSynthesis){
+  voiceStatus.textContent="Speech output unavailable.";
   return;
  }
-
- if(!document.getElementById("rohitPanelStyles")){
-  const style=document.createElement("style");
-  style.id="rohitPanelStyles";
-  style.textContent=`
-   #rohitPanelOverlay{
-    position:fixed;inset:0;z-index:1000;
-    display:flex;align-items:center;justify-content:center;
-    padding:18px;background:rgba(2,8,25,.82);
-    backdrop-filter:blur(12px);
-   }
-   #rohitPanelCard{
-    width:min(620px,100%);max-height:82dvh;overflow:auto;
-    padding:24px;border:1px solid #168cff;border-radius:18px;
-    background:linear-gradient(145deg,#101d38,#07101f);
-    color:#eaf4ff;box-shadow:0 0 35px #087bff35;
-   }
-   #rohitPanelCard h2{color:#65b5ff}
-   #rohitPanelCard p{line-height:1.7;color:#c5d6ed}
-   #rohitPanelCard button{
-    padding:11px 18px;margin:8px 6px 0 0;border-radius:9px;
-    border:1px solid #168cff;background:#102c50;color:white;
-   }
-   @media(max-width:520px){
-    #rohitPanelOverlay{padding:10px}
-    #rohitPanelCard{padding:18px;max-height:86dvh}
-   }`;
-  document.head.appendChild(style);
- }
-
- if(!overlay){
-  overlay=document.createElement("div");
-  overlay.id="rohitPanelOverlay";
-  overlay.innerHTML='<section id="rohitPanelCard" role="dialog" aria-modal="true"></section>';
-  document.body.appendChild(overlay);
- }
-
- const rightPanel=document.querySelector(".right");
- if(rightPanel){
-  ["voiceLanguage","voiceOutput","notes","noteStatus"].forEach(id=>{
-   const el=document.getElementById(id);
-   if(el)rightPanel.appendChild(el);
-  });
- }
-
- const card=document.getElementById("rohitPanelCard");
- card.innerHTML="";
-
- const heading=document.createElement("h2");
- heading.textContent=name;
- card.appendChild(heading);
-
- const close=document.createElement("button");
- close.textContent="✕ Close";
- close.onclick=()=>{
-  const rightPanel=document.querySelector(".right");
-  if(rightPanel){
-   ["voiceLanguage","voiceOutput","notes","noteStatus"].forEach(id=>{
-    const el=document.getElementById(id);
-    if(el)rightPanel.appendChild(el);
-   });
-  }
-  overlay.remove();
-  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("active"));
-  const home=document.querySelector('.nav button[onclick*="Home"]');
-  if(home)home.classList.add("active");
- };
- card.appendChild(close);
-
- if(name==="Menu"){
-  const items=[
-   ["🧠 Memory","Memory"],
-   ["⚡ Skills","Skills"],
-   ["🎭 Character","Character"],
-   ["🌌 Your World","Your World"],
-   ["🎧 Voice Chat","Voice Chat"],
-   ["📝 Quick Notes","Quick Notes"],
-   ["⚙️ Settings","Settings"]
-  ];
-  items.forEach(([label,target])=>{
-   const b=document.createElement("button");
-   b.textContent=label;
-   b.className="menu-item";
-   b.onclick=()=>showPanel(target,null);
-   card.appendChild(b);
-  });
-  return;
- }
-
- const descriptions={
-  "Memory":"Your conversation memory is managed by the ROHIT AI server.",
-  "Skills":"Current skills: Gemini AI chat, calculations, date, time, Hindi and English voice interaction, and quick notes.",
-  "Character":"I am ROHIT AI. I communicate in Hindi and English and clearly explain when I am uncertain.",
-  "Voice Chat":"Choose a language and reply voice in Voice Control. Use Start Listening or Stop Voice.",
-  "Settings":"Change voice settings in Voice Control. Quick Notes are stored on this device.",
-  "Your World":"Loading your daily updates..."
- };
-
- if(name==="Your World"){
-  const message=document.createElement("p");
-  message.textContent="Loading your daily updates...";
-  card.appendChild(message);
-  fetch("/your-world",{method:"POST",headers:{"Content-Type":"application/json"}})
-   .then(r=>{if(!r.ok)throw Error();return r.json();})
-   .then(data=>message.textContent=data.updates || "Updates unavailable.")
-   .catch(()=>message.textContent="Updates could not load. Check your connection.");
- }else{
-  const para=document.createElement("p");
-  para.textContent=descriptions[name] || "This panel is not available yet.";
-  card.appendChild(para);
- }
-
- if(name==="Voice Chat"){
-  const rightPanel=document.querySelector(".right");
-  ["voiceLanguage","voiceOutput"].forEach((id,index)=>{
-   const el=document.getElementById(id);
-   if(el){
-    const label=document.createElement("p");
-    label.textContent=index===0?"VOICE LANGUAGE":"REPLY VOICE";
-    card.appendChild(label);
-    card.appendChild(el);
-   }
-  });
-
-  const start=document.createElement("button");
-  start.textContent="🎤 Start Listening";
-  start.onclick=()=>listen();
-  card.appendChild(start);
-
-  const stop=document.createElement("button");
-  stop.textContent="⏹ Stop Voice";
-  stop.onclick=()=>stopVoice();
-  card.appendChild(stop);
-  const read=document.createElement("button");
-  read.textContent="🔊 Read Last Answer";
-  read.onclick=()=>speak();
-  card.appendChild(read);
- }
-
- if(name==="Quick Notes"){
-  const notes=document.getElementById("notes");
-  const status=document.getElementById("noteStatus");
-  if(notes)card.appendChild(notes);
-  const save=document.createElement("button");
-  save.textContent="💾 Save Note";
-  save.onclick=()=>saveNote();
-  card.appendChild(save);
-  if(status)card.appendChild(status);
- }
+ const language=document.getElementById("voiceLanguage")?.value||"en-IN";
+ const rate=Number(localStorage.getItem("rohit_voice_rate")||"1");
+ const pitch=Number(localStorage.getItem("rohit_voice_pitch")||"1");
+ const volume=Number(localStorage.getItem("rohit_voice_volume")||"1");
+ const selected=localStorage.getItem("rohit_voice_name")||"";
+ window.speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(lastAnswer);
+ u.lang=language;
+ u.rate=rate;
+ u.pitch=pitch;
+ u.volume=volume;
+ const voices=window.speechSynthesis.getVoices();
+ u.voice=voices.find(v=>v.name===selected)||voices.find(v=>v.lang.toLowerCase()===language.toLowerCase())||null;
+ u.onstart=()=>{voiceStatus.textContent="Speaking...";document.body.classList.add("ai-speaking");};
+ u.onend=()=>{voiceStatus.textContent="Voice ready";document.body.classList.remove("ai-speaking");};
+ u.onerror=()=>{voiceStatus.textContent="Voice playback error";document.body.classList.remove("ai-speaking");};
+ window.speechSynthesis.speak(u);
 }
-function saveNote(){
- const note=document.getElementById("notes").value;
+async function loadWorld(){
+ const out=document.getElementById("world-output");
+ out.textContent="Loading your updates...";
  try{
-  localStorage.setItem("rohit_ai_notes",note);
-  document.getElementById("noteStatus").innerText="Note saved on this device.";
- }catch(e){
-  document.getElementById("noteStatus").innerText="Could not save note.";
- }
+  const r=await fetch("/your-world",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error||"Request failed");
+  out.textContent=typeof d.updates==="string"?d.updates:JSON.stringify(d.updates,null,2);
+ }catch(e){out.textContent="Could not load updates: "+e.message;}
 }
-try{
- document.getElementById("notes").value=localStorage.getItem("rohit_ai_notes")||"";
-}catch(e){}
-document.getElementById("question").addEventListener("keydown",e=>{if(e.key==="Enter")ask()});
 
-
-</script>
-
-
-
-
-
-
-
-<!-- ROHIT_PREMIUM_REACTOR_V5 -->
-<style>
-#three-container{
- position:relative!important;
- width:min(82vw,440px)!important;
- height:min(82vw,440px)!important;
- max-width:100%;
- margin:0 auto!important;
- overflow:visible!important;
- filter:drop-shadow(0 0 24px rgba(0,160,255,.22));
+const ws=document.getElementById("workspace");
+const wc=document.getElementById("ws-content");
+function closeWorkspace(){ws.style.display="none";}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeWorkspace();});
+function openWorkspace(section){
+ ws.style.display="block";
+ renderWorkspace(section);
 }
-#three-container canvas{display:block;width:100%;height:100%}
-body.ai-speaking #three-container{
- filter:drop-shadow(0 0 22px rgba(0,220,255,.65))
-         drop-shadow(0 0 48px rgba(0,100,255,.4));
+async function api(url,options={}){
+ const r=await fetch(url,{...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(d.error||"Request failed: "+r.status);
+ return d;
 }
-</style>
-<script>
-(function(){
- const box=document.getElementById("three-container");
- if(!box || !window.THREE || box.dataset.premiumCore==="ready") return;
- box.dataset.premiumCore="ready";
+function showError(e){wc.textContent="Error: "+e.message;}
 
- const T=window.THREE;
- const scene=new T.Scene();
- const camera=new T.PerspectiveCamera(38,1,.1,100);
- camera.position.set(0,0,5.2);
-
- const renderer=new T.WebGLRenderer({
-  alpha:true,antialias:true,powerPreference:"high-performance"
- });
- renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
- renderer.setClearColor(0x000000,0);
- if("toneMapping" in renderer) renderer.toneMapping=T.ACESFilmicToneMapping;
- if("toneMappingExposure" in renderer) renderer.toneMappingExposure=1.25;
- box.appendChild(renderer.domElement);
-
- const world=new T.Group();
- scene.add(world);
-
- scene.add(new T.AmbientLight(0x9bdcff,.8));
-
- const key=new T.PointLight(0x24cfff,3.5,12);
- key.position.set(2,2,3);
- scene.add(key);
-
- const blue=new T.PointLight(0x075cff,3,10);
- blue.position.set(-2,-1,2);
- scene.add(blue);
-
- const white=new T.PointLight(0xb9ffff,2.2,8);
- white.position.set(0,0,3);
- scene.add(white);
-
- // Deep luminous inner nucleus
- const nucleus=new T.Mesh(
-  new T.SphereGeometry(.39,80,80),
-  new T.MeshPhysicalMaterial({
-   color:0x087dff,
-   emissive:0x064cff,
-   emissiveIntensity:1.1,
-   metalness:.32,
-   roughness:.13,
-   clearcoat:1,
-   clearcoatRoughness:.08
-  })
- );
- world.add(nucleus);
-
- // Bright inner energy heart
- const heart=new T.Mesh(
-  new T.SphereGeometry(.205,64,64),
-  new T.MeshBasicMaterial({
-   color:0xcaffff,
-   transparent:true,
-   opacity:.96
-  })
- );
- world.add(heart);
-
- // Layered atmospheric glow
- [.53,.66,.79].forEach((r,i)=>{
-  const glow=new T.Mesh(
-   new T.SphereGeometry(r,48,48),
-   new T.MeshBasicMaterial({
-    color:i===0?0x16cfff:0x087bff,
-    transparent:true,
-    opacity:[.10,.045,.018][i],
-    side:T.BackSide,
-    blending:T.AdditiveBlending,
-    depthWrite:false
-   })
-  );
-  world.add(glow);
- });
-
- // Transparent glass shell
- const glass=new T.Mesh(
-  new T.SphereGeometry(.72,64,64),
-  new T.MeshPhysicalMaterial({
-   color:0x55cfff,
-   metalness:.12,
-   roughness:.09,
-   transparent:true,
-   opacity:.14,
-   side:T.DoubleSide,
-   clearcoat:1,
-   clearcoatRoughness:.04,
-   depthWrite:false
-  })
- );
- world.add(glass);
-
- // Three elegant elliptical energy rings
- const rings=[];
- const ringSpecs=[
-  {r:1.00,t:.014,c:0x35eaff,x:1.08,y:.18,z:.20,s: .34},
-  {r:1.13,t:.010,c:0x238bff,x:.38,y:1.18,z:-.35,s:-.24},
-  {r:.87,t:.009,c:0xb2faff,x:1.42,y:.55,z:.65,s: .19}
- ];
-
- ringSpecs.forEach((v,i)=>{
-  const mesh=new T.Mesh(
-   new T.TorusGeometry(v.r,v.t,16,180),
-   new T.MeshBasicMaterial({
-    color:v.c,
-    transparent:true,
-    opacity:i===0?.92:.68,
-    blending:T.AdditiveBlending,
-    depthWrite:false
-   })
-  );
-  mesh.rotation.set(v.x,v.y,v.z);
-  world.add(mesh);
-  rings.push({mesh,speed:v.s});
- });
-
- // Small orbital energy nodes
- const nodes=[];
- for(let i=0;i<4;i++){
-  const node=new T.Mesh(
-   new T.SphereGeometry(i===0?.045:.027,24,24),
-   new T.MeshBasicMaterial({
-    color:i%2?0x36cfff:0xd5ffff
-   })
-  );
-  world.add(node);
-  nodes.push(node);
- }
-
- function resize(){
-  const w=Math.max(box.clientWidth,1);
-  const h=Math.max(box.clientHeight,1);
-  renderer.setSize(w,h,false);
-  camera.aspect=w/h;
-  camera.updateProjectionMatrix();
- }
- resize();
- window.addEventListener("resize",resize);
-
- let frame=0;
- function animate(){
-  requestAnimationFrame(animate);
-  const t=performance.now()*.001;
-  const pulse=1+Math.sin(t*1.7)*.035;
-
-  nucleus.scale.setScalar(pulse);
-  heart.scale.setScalar(1+Math.sin(t*2.2)*.10);
-  glass.rotation.y=t*.075;
-  glass.rotation.x=Math.sin(t*.25)*.08;
-
-  world.rotation.y=Math.sin(t*.22)*.10;
-  world.rotation.x=Math.cos(t*.19)*.055;
-
-  rings.forEach((r,i)=>{
-   r.mesh.rotation.y+=r.speed*.003;
-   r.mesh.rotation.z+=r.speed*.0015;
+// ROHIT_AI_60_THEMES
+const rohitThemeHues=[
+ ["Ocean",198],["Aurora",155],["Emerald",135],["Violet",270],
+ ["Purple",285],["Rose",330],["Ruby",350],["Sunset",18],
+ ["Amber",38],["Gold",48],["Arctic",215],["Cyber",175]
+];
+const rohitThemeStyles=["Neon","Midnight","Galaxy","Luminous","Deep"];
+const rohitThemes=[];
+rohitThemeHues.forEach(([name,hue],i)=>{
+ rohitThemeStyles.forEach((style,j)=>{
+  const h=(hue+j*7)%360;
+  rohitThemes.push({
+   id:i*5+j,name:name+" "+style,
+   bg:`hsl(${h} 48% ${[5,4,7,9,3][j]}%)`,
+   panel:`hsl(${h} 48% ${[11,8,13,15,9][j]}%)`,
+   surface:`hsl(${h} 48% ${[8,6,9,11,7][j]}%)`,
+   accent:`hsl(${h} 88% 65%)`,
+   edge:`hsl(${h} 65% 34%)`
   });
-
-  nodes.forEach((n,i)=>{
-   const a=t*(.42+i*.09)+i*Math.PI*.5;
-   const radius=.91+(i%2)*.19;
-   n.position.set(
-    Math.cos(a)*radius,
-    Math.sin(a*1.25)*.22,
-    Math.sin(a)*radius*.48
-   );
-  });
-
-  key.intensity=3.1+Math.sin(t*1.5)*.35;
-  renderer.render(scene,camera);
-  frame++;
- }
- animate();
-})();
-</script>
-
-
-<!-- ROHIT_CINEMATIC_UNIVERSE_V1 -->
-<style>
-html,body{
- background:#020611!important;
-}
-body{
- isolation:isolate;
- background:
- radial-gradient(ellipse at 50% 42%,rgba(0,77,160,.22),transparent 48%),
- radial-gradient(ellipse at 12% 15%,rgba(0,180,255,.10),transparent 38%),
- radial-gradient(ellipse at 88% 82%,rgba(35,50,180,.13),transparent 42%),
- #020611!important;
-}
-#rohit-universe-bg{
- position:fixed;inset:0;width:100%;height:100%;
- z-index:0;pointer-events:none;opacity:.95;
-}
-body > *:not(#rohit-universe-bg){
- position:relative;z-index:1;
-}
-#three-container{
- width:min(88vw,470px)!important;
- height:min(88vw,470px)!important;
- filter:drop-shadow(0 0 28px rgba(0,160,255,.3));
-}
-.hero{
- background:radial-gradient(ellipse at center,
- rgba(0,95,190,.13),transparent 70%);
-}
-</style>
-
-<script>
-(function(){
- if(document.getElementById("rohit-universe-bg"))return;
- const c=document.createElement("canvas");
- c.id="rohit-universe-bg";
- document.body.prepend(c);
- const ctx=c.getContext("2d");
- let w=0,h=0,dpr=1,stars=[];
- function resize(){
-  dpr=Math.min(devicePixelRatio||1,1.5);
-  w=innerWidth;h=innerHeight;
-  c.width=w*dpr;c.height=h*dpr;
-  c.style.width=w+"px";c.style.height=h+"px";
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  stars=Array.from({length:Math.min(190,Math.floor(w*h/4800))},()=>({
-   x:Math.random()*w,y:Math.random()*h,
-   r:.35+Math.random()*1.15,
-   a:.2+Math.random()*.7,
-   speed:.15+Math.random()*.65,
-   phase:Math.random()*6.28
-  }));
- }
- function draw(t){
-  ctx.clearRect(0,0,w,h);
-  const time=t*.00015;
-  const nebula=[
-   [w*.18+Math.sin(time)*w*.04,h*.25,w*.42,"rgba(0,110,255,.10)"],
-   [w*.80+Math.cos(time)*w*.04,h*.72,w*.38,"rgba(35,70,255,.09)"],
-   [w*.52,h*.48,w*.30,"rgba(0,190,255,.055)"]
-  ];
-  nebula.forEach(([x,y,r,color])=>{
-   const g=ctx.createRadialGradient(x,y,0,x,y,r);
-   g.addColorStop(0,color);
-   g.addColorStop(1,"rgba(0,0,0,0)");
-   ctx.fillStyle=g;
-   ctx.fillRect(0,0,w,h);
-  });
-  stars.forEach(s=>{
-   const alpha=s.a*(.55+.45*Math.sin(t*.001*s.speed+s.phase));
-   ctx.beginPath();
-   ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
-   ctx.fillStyle="rgba(160,220,255,"+alpha+")";
-   ctx.fill();
-  });
-  requestAnimationFrame(draw);
- }
- resize();
- addEventListener("resize",resize,{passive:true});
- requestAnimationFrame(draw);
-})();
-</script>
-
-
-<!-- ROHIT_PRO_TOOLS_V1 -->
-<style>
-#rohit-pro-launch{position:fixed;right:16px;bottom:18px;z-index:99998;border:1px solid #36aaff;background:#071a32;color:#fff;border-radius:30px;padding:13px 18px;font-weight:700;box-shadow:0 0 22px #087bff88;cursor:pointer}
-#rohit-pro-panel{display:none;position:fixed;z-index:99999;right:12px;bottom:76px;width:min(360px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:#071426;color:#eaf5ff;border:1px solid #258cff;border-radius:18px;padding:17px;box-shadow:0 0 35px #087bff66;font:14px Arial,sans-serif}
-#rohit-pro-panel h3{margin:5px 0 12px;color:#78c5ff}
-#rohit-pro-panel button{background:#1262a8;color:white;border:0;border-radius:9px;padding:9px 12px;margin:4px;cursor:pointer}
-#rohit-pro-panel textarea{box-sizing:border-box;width:100%;min-height:75px;background:#10243a;color:white;border:1px solid #345b80;border-radius:9px;padding:10px}
-.rohit-pro-note{border:1px solid #28445f;padding:9px;border-radius:9px;margin:7px 0;overflow-wrap:anywhere}
-#rohit-pro-status{color:#8ee5b2;margin-bottom:12px}
-</style>
-<button id="rohit-pro-launch" type="button">✦ PRO TOOLS</button>
-<section id="rohit-pro-panel">
-  <h3>ROHIT AI · PROFESSIONAL TOOLS</h3>
-  <div id="rohit-pro-status">Checking server...</div>
-  <h3>Available Skills</h3>
-  <div id="rohit-pro-skills">Loading skills...</div>
-  <h3>Cloud Notes</h3>
-  <textarea id="rohit-pro-note-input" maxlength="4000" placeholder="Write a note..."></textarea>
-  <button id="rohit-pro-save" type="button">Save note</button>
-  <div id="rohit-pro-notes">Loading notes...</div>
-  <button id="rohit-pro-refresh" type="button">Refresh</button>
-  <button id="rohit-pro-close" type="button">Close</button>
-</section>
-<script>
-(function(){
- const panel=document.getElementById("rohit-pro-panel");
- const launch=document.getElementById("rohit-pro-launch");
- if(!panel || !launch || launch.dataset.ready)return;
- launch.dataset.ready="1";
- const status=document.getElementById("rohit-pro-status");
- const skills=document.getElementById("rohit-pro-skills");
- const notes=document.getElementById("rohit-pro-notes");
- const input=document.getElementById("rohit-pro-note-input");
- async function api(url,options){
-   const response=await fetch(url,options||{});
-   const data=await response.json().catch(()=>({}));
-   if(!response.ok)throw new Error(data.error||"Request failed");
-   return data;
- }
- async function refresh(){
-   status.textContent="Checking server...";
-   try{
-     const s=await api("/api/pro/status");
-     status.textContent="● "+s.status.toUpperCase()+" · Gemini "+(s.gemini_configured?"configured":"not configured")+" · "+s.skills_available+" skills";
-   }catch(e){status.textContent="Server check failed: "+e.message;}
-   try{
-     const d=await api("/api/pro/skills");
-     skills.replaceChildren();
-     d.skills.forEach(item=>{
-       const row=document.createElement("div");
-       row.className="rohit-pro-note";
-       const strong=document.createElement("strong");
-       strong.textContent=item.name;
-       const desc=document.createElement("div");
-       desc.textContent=item.description;
-       row.append(strong,desc);
-       skills.appendChild(row);
-     });
-   }catch(e){skills.textContent="Skills unavailable: "+e.message;}
-   await loadNotes();
- }
- async function loadNotes(){
-   try{
-     const d=await api("/api/pro/notes");
-     notes.replaceChildren();
-     if(!d.notes.length){notes.textContent="No cloud notes saved yet.";return;}
-     d.notes.slice().reverse().forEach(note=>{
-       const row=document.createElement("div");
-       row.className="rohit-pro-note";
-       const content=document.createElement("div");
-       content.textContent=note.text;
-       const del=document.createElement("button");
-       del.textContent="Delete";
-       del.addEventListener("click",async()=>{
-         try{await api("/api/pro/notes",{method:"DELETE",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:note.id})});await loadNotes();}
-         catch(e){alert(e.message);}
-       });
-       row.append(content,del);
-       notes.appendChild(row);
-     });
-   }catch(e){notes.textContent="Notes unavailable: "+e.message;}
- }
- launch.addEventListener("click",()=>{panel.style.display=panel.style.display==="block"?"none":"block";if(panel.style.display==="block")refresh();});
- document.getElementById("rohit-pro-close").addEventListener("click",()=>panel.style.display="none");
- document.getElementById("rohit-pro-refresh").addEventListener("click",refresh);
- document.getElementById("rohit-pro-save").addEventListener("click",async()=>{
-   try{
-     await api("/api/pro/notes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:input.value})});
-     input.value="";
-     await loadNotes();
-   }catch(e){alert(e.message);}
  });
-})();
-</script>
+});
 
-
-<!-- ROHIT_MASTER_WORKSPACE_V2 -->
-<style>
-#rohit-workspace{position:fixed;inset:0;z-index:100001;display:none;
- background:rgba(1,7,17,.94);backdrop-filter:blur(18px);
- color:#e9f8ff;padding:16px;overflow:auto}
-#rw-card{width:min(760px,100%);min-height:55vh;margin:3vh auto;
- border:1px solid #258cae;border-radius:20px;padding:20px;
- background:linear-gradient(145deg,#0b2233,#06101d);
- box-shadow:0 0 40px #087bff33}
-#rw-card h2{color:#8beaff;margin:4px 0 16px}
-#rw-card p{line-height:1.65;color:#c7dce8}
-.rw-row{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
-.rw-btn{border:1px solid #277e9d;border-radius:11px;padding:11px 14px;
- background:#102d43;color:#eafaff;cursor:pointer}
-.rw-field{width:100%;padding:12px;border-radius:10px;
- border:1px solid #2c6078;background:#061522;color:white;margin:7px 0}
-.rw-item{padding:12px;margin:9px 0;border:1px solid #24485c;
- border-radius:12px;background:#0a1a28;overflow-wrap:anywhere}
-#rohit-mobile-nav{display:none}
-@media(max-width:650px){
- #rohit-mobile-nav{position:fixed;display:flex;left:7px;right:7px;bottom:7px;
- z-index:99990;justify-content:space-around;gap:3px;padding:7px;
- border:1px solid #28637a;border-radius:16px;
- background:rgba(4,17,29,.96);backdrop-filter:blur(14px)}
- #rohit-mobile-nav button{flex:1;min-width:0;padding:10px 3px;
- border:0;border-radius:10px;background:#102d43;color:#e8faff;
- font-size:10px}
- body{padding-bottom:75px}
- #rohit-pro-launch{bottom:83px!important}
- #rw-card{margin:0 auto;padding:15px}
+/* ROHIT_PROFESSIONAL_THEME_V2 */
+function applyRohitTheme(t){
+ if(!t)return;
+ let st=document.getElementById("rohit-theme-style");
+ if(!st){st=document.createElement("style");st.id="rohit-theme-style";document.head.appendChild(st);}
+ st.textContent=`
+ body{background:${t.bg}!important;color:#edf8ff!important}
+ body:before{background:radial-gradient(ellipse at 50% 30%,${t.panel},${t.bg} 72%)!important}
+ header,.panel,.ws-box{background:${t.panel}!important;border-color:${t.edge}!important}
+ #workspace{background:color-mix(in srgb,${t.bg} 94%,transparent)!important}
+ #ws-content,.tool,.ws-item,.ai{background:${t.surface}!important;border-color:${t.edge}!important}
+ button,.ws-nav button,.ws-head button,#ws-content button{background:${t.panel}!important;border-color:${t.accent}!important;color:#fff!important}
+ input,textarea,select{background:${t.surface}!important;color:#fff!important;border-color:${t.edge}!important}
+ .logo,.ws-head h2,.panel-title,#ws-content h3,.tool strong,.core-label{color:${t.accent}!important}
+ .orb{background:radial-gradient(circle at 35% 30%,#fff 0%,${t.accent} 30%,${t.panel} 70%,${t.bg})!important;box-shadow:0 0 30px ${t.accent},0 0 80px ${t.accent}88!important}
+ .orb:before,.orb:after,.ring{border-color:${t.accent}aa!important}
+ `;
+ localStorage.setItem("rohit_selected_theme",String(t.id));
 }
-body.rw-light{--bg:#eaf5fb;--text:#102a3a}
-body.rw-light .center{background:#eaf5fb;color:#102a3a}
-</style>
-<nav id="rohit-mobile-nav" aria-label="ROHIT AI navigation">
- <button data-rw="Home">⌂<br>Home</button>
- <button data-rw="Memory">🧠<br>Memory</button>
- <button data-rw="Skills">⚡<br>Skills</button>
- <button data-rw="Voice Chat">🎤<br>Voice</button>
- <button data-rw="Menu">☰<br>More</button>
-</nav>
-<section id="rohit-workspace" aria-label="ROHIT AI workspace">
- <div id="rw-card">
-  <div class="rw-row" style="justify-content:space-between">
-   <strong>ROHIT AI WORKSPACE</strong>
-   <button class="rw-btn" id="rw-close">✕ Close</button>
-  </div>
-  <div id="rw-content"></div>
- </div>
-</section>
-<script>
-(function(){
- if(window.rohitMasterV2Ready)return;
- window.rohitMasterV2Ready=true;
+const savedTheme=localStorage.getItem("rohit_selected_theme");
+if(savedTheme!==null){
+ const t=rohitThemes.find(x=>String(x.id)===savedTheme);
+ if(t)applyRohitTheme(t);
+}
 
- const workspace=document.getElementById("rohit-workspace");
- const content=document.getElementById("rw-content");
- const right=document.querySelector(".right");
- const $=id=>document.getElementById(id);
-
- function node(tag,text,cls){
-  const e=document.createElement(tag);
-  if(text!==undefined)e.textContent=text;
-  if(cls)e.className=cls;
-  return e;
- }
- function button(label,fn){
-  const b=node("button",label,"rw-btn");
-  b.type="button";b.addEventListener("click",fn);return b;
- }
- function row(){return node("div",undefined,"rw-row")}
- async function api(url,options){
-  const r=await fetch(url,options||{});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw Error(d.error||"Server error "+r.status);
-  return d;
- }
- function heading(name,desc){
-  content.replaceChildren(node("h2",name));
-  if(desc)content.appendChild(node("p",desc));
- }
- function close(){
-  workspace.style.display="none";
-  if(right){
-   ["voiceLanguage","voiceOutput"].forEach(id=>{
-    const e=$(id);if(e)right.appendChild(e);
+async function renderWorkspace(section){
+ wc.textContent="Loading...";
+ try{
+  if(section==="home"){
+   const d=await api("/api/pro/status");
+   wc.innerHTML="";
+   const h=document.createElement("h3");h.textContent="Welcome to ROHIT AI";wc.appendChild(h);
+   [["Service",d.service],["Status",d.status],["Gemini configured",d.gemini_configured?"Yes":"No"],["Available skills",d.skills_available]].forEach(([k,v])=>{
+    const x=document.createElement("div");x.className="ws-item";x.textContent=k+": "+v;wc.appendChild(x);
    });
+  }else if(section==="memory"){
+   const d=await api("/api/pro/memory");wc.innerHTML="<h3>Conversation Memory</h3>";
+   const p=d.profile||{};
+   const info=document.createElement("div");info.className="ws-item";info.textContent="Name: "+(p.name||"Not saved")+"\nPreferences: "+((p.preferences||[]).join(", ")||"None");wc.appendChild(info);
+   (d.messages||[]).forEach(m=>{const x=document.createElement("div");x.className="ws-item";x.textContent=(m.role||"Message")+": "+(m.content||m.text||JSON.stringify(m));wc.appendChild(x);});
+   if(!(d.messages||[]).length)wc.append("No recent messages available.");
+  }else if(section==="skills"){
+   const d=await api("/api/pro/skills");wc.innerHTML="<h3>Available Skills</h3>";
+   (d.skills||[]).forEach(s=>{const x=document.createElement("div");x.className="ws-item";x.textContent=(s.name||"Skill")+"\n"+(s.description||JSON.stringify(s));wc.appendChild(x);});
+   if(!(d.skills||[]).length)wc.append("No skills returned.");
+  }else if(section==="notes"){
+   wc.innerHTML='<h3>Cloud Notes</h3><textarea id="note-input" maxlength="4000" placeholder="Write your note..."></textarea><button id="save-note">SAVE NOTE</button><div id="note-list">Loading notes...</div>';
+   document.getElementById("save-note").onclick=async()=>{
+    const input=document.getElementById("note-input");
+    if(!input.value.trim())return alert("Write a note first.");
+    try{await api("/api/pro/notes",{method:"POST",body:JSON.stringify({text:input.value})});renderWorkspace("notes");}catch(e){alert(e.message);}
+   };
+   const d=await api("/api/pro/notes");const list=document.getElementById("note-list");list.textContent="";
+   (d.notes||[]).forEach(n=>{
+    const x=document.createElement("div");x.className="ws-item";const t=document.createElement("p");t.textContent=n.text;x.appendChild(t);
+    const b=document.createElement("button");b.textContent="Delete";b.onclick=async()=>{if(!confirm("Delete this note?"))return;try{await api("/api/pro/notes",{method:"DELETE",body:JSON.stringify({id:n.id})});renderWorkspace("notes");}catch(e){alert(e.message);}};
+    x.appendChild(b);list.appendChild(x);
+   });
+   if(!(d.notes||[]).length)list.textContent="No saved notes yet.";
+  }else if(section==="world"){
+   wc.innerHTML='<h3>Your World</h3><button id="refresh-world">REFRESH UPDATES</button><div id="ws-world" class="ws-item">Press refresh to load updates.</div>';
+   document.getElementById("refresh-world").onclick=async()=>{
+    const out=document.getElementById("ws-world");out.textContent="Loading...";
+    try{const d=await api("/your-world",{method:"POST",body:"{}"});out.textContent=typeof d.updates==="string"?d.updates:JSON.stringify(d.updates,null,2);}catch(e){out.textContent=e.message;}
+   };
+  }else if(section==="voice"){
+   const voices=window.speechSynthesis?window.speechSynthesis.getVoices():[];
+   wc.innerHTML=`<h3>Professional Voice Studio</h3>
+   <p>Configure Hindi and English voice output for this browser.</p>
+   <div class="ws-item">
+    <label>Available voice</label>
+    <select id="studio-voice"><option value="">Automatic voice</option></select>
+    <label>Language</label>
+    <select id="studio-language">
+     <option value="hi-IN">Hindi (India)</option>
+     <option value="en-IN">English (India)</option>
+     <option value="en-US">English (US)</option>
+    </select>
+    <label>Speaking speed</label>
+    <input id="studio-rate" type="range" min="0.7" max="1.3" step="0.05" value="1">
+    <label>Voice pitch</label>
+    <input id="studio-pitch" type="range" min="0.7" max="1.4" step="0.05" value="1">
+    <label>Volume</label>
+    <input id="studio-volume" type="range" min="0" max="1" step="0.05" value="1">
+    <button id="studio-test">TEST VOICE</button>
+    <button id="studio-save">SAVE VOICE SETTINGS</button>
+    <button id="studio-stop">STOP SPEAKING</button>
+    <p id="studio-status">Ready to configure voice.</p>
+   </div>`;
+   const get=id=>document.getElementById("studio-"+id);
+   const loadVoices=()=>{
+    const list=window.speechSynthesis?window.speechSynthesis.getVoices():[];
+    get("voice").innerHTML='<option value="">Automatic voice</option>'+list.map(v=>'<option value="'+v.name.replace(/&/g,"&amp;").replace(/"/g,"&quot;")+'">'+v.name.replace(/&/g,"&amp;").replace(/</g,"&lt;")+' ('+v.lang+')</option>').join("");
+    get("voice").value=localStorage.getItem("rohit_voice_name")||"";
+   };
+   get("language").value=localStorage.getItem("rohit_voice_language")||"hi-IN";
+   get("rate").value=localStorage.getItem("rohit_voice_rate")||"1";
+   get("pitch").value=localStorage.getItem("rohit_voice_pitch")||"1";
+   get("volume").value=localStorage.getItem("rohit_voice_volume")||"1";
+   loadVoices();
+   if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=loadVoices;
+   get("save").onclick=()=>{
+    ["voice","language","rate","pitch","volume"].forEach(k=>localStorage.setItem("rohit_voice_"+(k==="voice"?"name":k),get(k).value));
+    const mainLanguage=document.getElementById("voiceLanguage");
+    if(mainLanguage)mainLanguage.value=get("language").value;
+    get("status").textContent="Voice settings saved on this device.";
+   };
+   get("test").onclick=()=>{
+    if(!window.speechSynthesis){get("status").textContent="Speech synthesis unavailable.";return;}
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(get("language").value==="hi-IN"?"नमस्ते! मैं रोहित एआई हूँ। आपकी सहायता के लिए तैयार हूँ।":"Hello! I am ROHIT AI. I am ready to assist you.");
+    u.lang=get("language").value;
+    u.rate=Number(get("rate").value);
+    u.pitch=Number(get("pitch").value);
+    u.volume=Number(get("volume").value);
+    u.voice=window.speechSynthesis.getVoices().find(v=>v.name===get("voice").value)||null;
+    u.onstart=()=>get("status").textContent="Speaking test...";
+    u.onend=()=>get("status").textContent="Voice test complete.";
+    u.onerror=()=>get("status").textContent="Voice test failed.";
+    window.speechSynthesis.speak(u);
+   };
+   get("stop").onclick=()=>{window.speechSynthesis?.cancel();get("status").textContent="Voice stopped.";};
+
+   wc.insertAdjacentHTML('beforeend','<h3>Voice Controls</h3><p>Voice controls use your browser microphone and speech engine.</p><button id="ws-listen">LISTEN</button> <button id="ws-stop">STOP</button> <button id="ws-speak">SPEAK LAST ANSWER</button>');
+   document.getElementById("ws-listen").onclick=listen;
+   document.getElementById("ws-stop").onclick=stopVoice;
+   document.getElementById("ws-speak").onclick=speakLast;
+  }else if(section==="character"){
+   wc.innerHTML='<h3>Character Preferences</h3><p>Choose a response style preference for this browser.</p><select id="character-style"><option value="friendly">Friendly</option><option value="clear">Clear and concise</option><option value="teacher">Teacher mode</option></select><button id="save-character">SAVE</button><p>Note: this setting is stored locally and does not yet change the Gemini system prompt.</p>';
+   const sel=document.getElementById("character-style");sel.value=localStorage.getItem("rohit_character_style")||"friendly";
+   document.getElementById("save-character").onclick=()=>{localStorage.setItem("rohit_character_style",sel.value);alert("Preference saved in this browser.");};
+  }else if(section==="themes"){
+     wc.innerHTML='<h3>60 Premium Themes</h3><p>Select a theme to change the complete dashboard. Your choice is saved in this browser.</p><input id="theme-search" placeholder="Search themes..."><div id="theme-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:15px"></div><p id="theme-count"></p>';
+     const grid=document.getElementById("theme-grid");
+     function drawThemes(q=""){
+      const found=rohitThemes.filter(t=>t.name.toLowerCase().includes(q.toLowerCase()));
+      grid.innerHTML=found.map(t=>`<div style="padding:12px;border-radius:12px;background:${t.panel};border:1px solid ${t.edge}"><div style="height:38px;border-radius:8px;background:linear-gradient(90deg,${t.accent},${t.bg})"></div><p style="color:${t.accent}">${t.name}</p><button data-theme="${t.id}" style="width:100%">APPLY</button></div>`).join("");
+      document.getElementById("theme-count").textContent=found.length+" themes";
+     }
+     drawThemes();
+     document.getElementById("theme-search").oninput=e=>drawThemes(e.target.value);
+     grid.onclick=e=>{
+      const b=e.target.closest("[data-theme]");
+      if(!b)return;
+      const t=rohitThemes.find(x=>String(x.id)===b.dataset.theme);
+      applyRohitTheme(t);
+      b.textContent="APPLIED ✓";
+     };
+ }else if(section==="settings"){
+   wc.innerHTML='<h3>Settings</h3><button id="theme-toggle">TOGGLE WORKSPACE THEME</button> <button id="voice-stop">STOP VOICE</button><p>Theme setting applies to the workspace panel.</p>';
+   if(localStorage.getItem("rohit_theme")==="light")ws.classList.add("light");
+   document.getElementById("theme-toggle").onclick=()=>{const light=ws.classList.toggle("light");localStorage.setItem("rohit_theme",light?"light":"dark");};
+   document.getElementById("voice-stop").onclick=stopVoice;
+  }else if(section==="remote"){
+   wc.innerHTML='<h3>PC Remote</h3><div class="ws-item">NOT PAIRED</div><p>A Windows companion and secure pairing are required before phone-to-PC controls can work. No remote connection is active yet.</p>';
   }
- }
- function open(){workspace.style.display="block";}
- function setActive(name){
-  document.querySelectorAll(".nav button").forEach(b=>{
-   b.classList.toggle("active",b.textContent.toLowerCase().includes(name.toLowerCase()));
-  });
- }
-
- async function memory(){
-  heading("🧠 Memory","Your recent conversation and saved profile information.");
-  const area=node("div","Loading memory...");
-  content.appendChild(area);
-  try{
-   const d=await api("/api/pro/memory");
-   area.replaceChildren();
-   const profile=d.profile||{};
-   area.appendChild(node("div","Name: "+(profile.name||"Not saved"),"rw-item"));
-   (profile.preferences||[]).forEach(x=>area.appendChild(node("div","Saved preference: "+x,"rw-item")));
-   if(!d.messages||!d.messages.length){
-    area.appendChild(node("p","No saved conversation messages found."));
-   }else{
-    d.messages.forEach(m=>{
-     area.appendChild(node("div",(m.role==="user"?"You: ":"ROHIT AI: ")+(m.text||""),"rw-item"));
-    });
-   }
-   content.appendChild(button("Refresh memory",memory));
-   content.appendChild(button("Clear conversation history",async()=>{
-    if(!confirm("Clear your saved conversation history?"))return;
-    try{await api("/api/pro/memory",{method:"DELETE"});memory();}
-    catch(e){alert(e.message);}
-   }));
-  }catch(e){area.textContent="Memory could not load: "+e.message;}
- }
-
- async function skills(){
-  heading("⚡ Skills","These are the functions currently exposed by your deployed assistant.");
-  const area=node("div","Loading skills...");
-  content.appendChild(area);
-  try{
-   const d=await api("/api/pro/skills");
-   area.replaceChildren();
-   (d.skills||[]).forEach(x=>{
-    const item=node("div",undefined,"rw-item");
-    item.append(node("strong",x.name),node("p",x.description));
-    area.appendChild(item);
-   });
-  }catch(e){area.textContent=e.message;}
- }
-
- async function notes(){
-  heading("📝 Cloud Notes","Notes are saved using the ROHIT AI server API.");
-  const input=node("textarea");input.className="rw-field";
-  input.rows=3;input.maxLength=4000;input.placeholder="Write a note...";
-  content.appendChild(input);
-  const list=node("div","Loading notes...");
-  content.appendChild(button("Save note",async()=>{
-   try{
-    await api("/api/pro/notes",{method:"POST",
-     headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({text:input.value})});
-    input.value="";await load();
-   }catch(e){alert(e.message);}
-  }));
-  content.appendChild(list);
-  async function load(){
-   const d=await api("/api/pro/notes");
-   list.replaceChildren();
-   if(!d.notes.length){list.textContent="No notes saved.";return;}
-   d.notes.slice().reverse().forEach(n=>{
-    const item=node("div",undefined,"rw-item");
-    item.appendChild(node("p",n.text));
-    item.appendChild(button("Delete",async()=>{
-     try{await api("/api/pro/notes",{method:"DELETE",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({id:n.id})});await load();}
-     catch(e){alert(e.message);}
-    }));
-    list.appendChild(item);
-   });
-  }
-  try{await load();}catch(e){list.textContent=e.message;}
- }
-
- function home(){
-  heading("ROHIT AI","Your personal AI control center.");
-  const r=row();
-  [["Memory",memory],["Skills",skills],["Cloud Notes",notes],
-   ["Your World",world],["Voice Chat",voice],["Character",character],
-   ["Settings",settings],["PC Remote",remote]].forEach(([label,fn])=>{
-    r.appendChild(button(label,fn));
-   });
-  content.appendChild(r);
-  content.appendChild(node("p","Gemini: connected when the server health endpoint reports it configured. PC remote is not paired yet."));
- }
- async function world(){
-  heading("🌌 Your World","Daily learning updates generated by Gemini.");
-  const area=node("div","Loading daily updates...");
-  content.appendChild(area);
-  try{
-   const d=await api("/your-world",{method:"POST",
-    headers:{"Content-Type":"application/json"},body:"{}"});
-   area.textContent=d.updates||"No updates returned.";
-  }catch(e){area.textContent="Could not load updates: "+e.message;}
- }
- function voice(){
-  heading("🎧 Voice Chat","Use your browser microphone and speech output.");
-  ["voiceLanguage","voiceOutput"].forEach((id,i)=>{
-   const e=$(id);
-   if(e){
-    content.appendChild(node("p",i?"Reply voice":"Recognition language"));
-    content.appendChild(e);
-   }
-  });
-  const r=row();
-  r.append(button("Start Listening",()=>listen()));
-  r.append(button("Stop Voice",()=>stopVoice()));
-  r.append(button("Read Last Answer",()=>speak()));
-  content.appendChild(r);
- }
- function character(){
-  heading("🎭 Character","Choose a local interface preference.");
-  const select=node("select");select.className="rw-field";
-  [["friendly","Friendly"],["clear","Clear and direct"],["teacher","Step-by-step teacher"]]
-   .forEach(([v,t])=>{const o=node("option",t);o.value=v;select.appendChild(o);});
-  select.value=localStorage.getItem("rohit_character_style")||"friendly";
-  select.addEventListener("change",()=>localStorage.setItem("rohit_character_style",select.value));
-  content.append(node("p","Interface preference (does not change the Gemini system prompt yet)."),select);
- }
- function settings(){
-  heading("⚙️ Settings","Preferences saved in this browser.");
-  content.appendChild(button("Toggle light / dark theme",()=>{
-   document.body.classList.toggle("rw-light");
-   localStorage.setItem("rohit_theme",document.body.classList.contains("rw-light")?"light":"dark");
-  }));
-  content.appendChild(button("Stop all voice output",()=>stopVoice()));
-  content.appendChild(node("p","Microphone permission is controlled by your browser. Notes and preferences may be affected by browser storage or free-host storage limits."));
- }
- function remote(){
-  heading("⌁ ROHIT AI Remote","Device connection status");
-  content.appendChild(node("div","NOT CONNECTED","rw-item"));
-  content.appendChild(node("p","A Windows companion must be installed and securely paired on the target PC before remote actions can work. This panel does not claim a live connection."));
- }
- function menu(){
-  heading("ROHIT AI Navigation","Open a workspace section.");
-  const r=row();
-  [["Home",home],["Memory",memory],["Skills",skills],["Character",character],
-   ["Your World",world],["Voice Chat",voice],["Cloud Notes",notes],
-   ["Settings",settings],["PC Remote",remote]].forEach(([n,f])=>r.appendChild(button(n,f)));
-  content.appendChild(r);
- }
-
- const panels={"Home":home,"Memory":memory,"Skills":skills,
-  "Character":character,"Your World":world,"Voice Chat":voice,
-  "Settings":settings,"Quick Notes":notes,"PC Remote":remote,"Menu":menu};
-
- window.showPanel=function(name,source){
-  if(name==="Home"){close();setActive("Home");return;}
-  const fn=panels[name]||menu;
-  open();setActive(name);
-  fn();
- };
- document.querySelectorAll("#rohit-mobile-nav button").forEach(b=>{
-  b.addEventListener("click",()=>window.showPanel(b.dataset.rw));
- });
- $("rw-close").addEventListener("click",close);
- workspace.addEventListener("click",e=>{if(e.target===workspace)close();});
-
- const theme=localStorage.getItem("rohit_theme");
- if(theme==="light")document.body.classList.add("rw-light");
-})();
+ }catch(e){showError(e);}
+}
 </script>
-
 </body>
 </html>
