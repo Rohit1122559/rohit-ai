@@ -124,4 +124,27 @@ def pro_memory():
     temp = memory_file.with_suffix(".tmp")
     temp.write_text(json.dumps(history_data, ensure_ascii=False), encoding="utf-8")
     os.replace(temp, memory_file)
+
+    # Clear this session's saved profile as well as conversation history.
+    profile_file = Path("profile.json")
+    if profile_file.exists():
+        try:
+            profiles = json.loads(profile_file.read_text())
+            profiles.pop(sid, None)
+            profile_file.write_text(json.dumps(profiles, ensure_ascii=False, indent=2))
+        except Exception:
+            pass
     return jsonify({"cleared": True})
+
+
+# ROHIT_PHASE1_V2: per-session memory control
+@professional_bp.route("/api/pro/memory/toggle", methods=["POST"])
+def memory_toggle():
+    from flask import request, jsonify, session
+    data = request.get_json(silent=True) or {}
+    enabled = data.get("enabled")
+    if not isinstance(enabled, bool):
+        return jsonify({"error": "enabled must be true or false"}), 400
+    session["memory_enabled"] = enabled
+    session.modified = True
+    return jsonify({"ok": True, "enabled": enabled})

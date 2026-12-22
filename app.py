@@ -1,3 +1,4 @@
+import secrets
 
 
 
@@ -19,8 +20,20 @@ from pc_companion import plan_command
 app = Flask(__name__)
 # Production deployments should set FLASK_SECRET_KEY and GEMINI_API_KEY in Render.
 # Never put either secret in source control or send it in chat.
-app.secret_key = os.environ.get("FLASK_SECRET_KEY") or os.urandom(32)
+_secret_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".flask_secret_key")
+if os.environ.get("FLASK_SECRET_KEY"):
+    app.secret_key = os.environ["FLASK_SECRET_KEY"]
+else:
+    if not os.path.exists(_secret_file):
+        with open(_secret_file, "w") as _f:
+            _f.write(secrets.token_hex(32))
+        os.chmod(_secret_file, 0o600)
+    with open(_secret_file, "r") as _f:
+        app.secret_key = _f.read().strip()
 app.config["MAX_CONTENT_LENGTH"] = 64 * 1024
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
+
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 client = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
 
@@ -282,6 +295,26 @@ def ask():
     if "session_id" not in session:
         session["session_id"] = str(uuid.uuid4())
     session_id = session["session_id"]
+    # ROHIT_PHASE1_V2
+    character = str(payload.get("character", "friendly")).lower()
+    character_prompts = {
+        "friendly": "Use a friendly, natural and respectful tone.",
+        "teacher": "Teach patiently, step by step, with simple examples.",
+        "mentor": "Use a thoughtful mentor tone and encourage learning.",
+        "assistant": "Be concise, professional and action-oriented."
+    }
+    character_instruction = character_prompts.get(character, character_prompts["friendly"])
+    memory_enabled = session.get("memory_enabled", True)
+
+
+    study_match = re.search(
+        r"\b(?:i\s+study|i\s+am\s+studying|i'm\s+studying)\s+([^.!?\\n]{2,80})",
+        q, re.IGNORECASE
+    )
+    if study_match and memory_enabled:
+        study = study_match.group(1).strip()
+        if study:
+            save_preference(session_id, "Studies: " + study)
 
     remember_match = re.match(
         r"^(?:remember(?: that)?|please remember(?: that)?|"
@@ -290,14 +323,14 @@ def ask():
     )
 
     match = re.search(
-        r"(?:my name is|mera naam)\s+([a-zA-Z]+)(?:\s+hai)?[.!?]?$",
+        r"\b(?:my name is|mera naam)\s+([a-zA-Z]+)\b",
         q, re.IGNORECASE
     )
 
     if match and match.group(1).lower() in {"kya", "what", "who"}:
         match = None
 
-    if match:
+    if match and memory_enabled:
         name = match.group(1)
         save_name(session_id, name)
         answer = "Nice to meet you, " + name + "! Main tumhara naam yaad rakhunga."
@@ -326,7 +359,7 @@ def ask():
             details.append("Preferences: " + "; ".join(preferences))
         answer = "\\n".join(details) if details else "Abhi meri memory mein koi saved personal details nahi hain."
 
-    elif remember_match:
+    elif remember_match and memory_enabled:
         preference = remember_match.group(1).strip()
         blocked = re.search(
             r"password|api\s*key|secret|token|otp|\bpin\b|"
@@ -365,7 +398,7 @@ def ask():
         try:
             if client is None:
                 return jsonify({"answer": "Gemini abhi configure nahi hai. Render Environment mein GEMINI_API_KEY set karke service redeploy karein."}), 503
-            history = load_memory(session_id)
+            history = load_memory(session_id) if memory_enabled else []
             history.append({"role": "user", "text": q})
 
             conversation = "\n".join(
@@ -382,10 +415,27 @@ def ask():
                 ensure_ascii=False
             )
 
+            custom_character = str(payload.get("character_name", ""))[:40].strip()
+            custom_backstory = str(payload.get("character_story", ""))[:500].strip()
+            try:
+                creativity = max(0, min(100, int(payload.get("character_creativity", 50))))
+                detail = max(0, min(100, int(payload.get("character_detail", 65))))
+                warmth = max(0, min(100, int(payload.get("character_warmth", 70))))
+            except (TypeError, ValueError):
+                creativity, detail, warmth = 50, 65, 70
+            character_instruction += (
+                "\\nCustom character name: " + (custom_character or "ROHIT CORE")
+                + "\\nRole/backstory: " + (custom_backstory or "Personal AI assistant")
+                + f"\\nCreativity preference: {creativity}/100."
+                + f"\\nAnswer detail preference: {detail}/100."
+                + f"\\nWarmth preference: {warmth}/100."
+                + "\\nTreat these as style preferences, while remaining accurate, safe and honest."
+            )
+
             response = client.models.generate_content(
                 model="gemini-3.5-flash-lite",
                 contents=(
-                """You are ROHIT AI, an advanced, professional, friendly and capable AI assistant.
+                character_instruction + "\n" + """You are ROHIT AI, an advanced, professional, friendly and capable AI assistant.
 
 IDENTITY:
 - You are an AI assistant, never pretend to be human.
@@ -490,7 +540,8 @@ RESPONSE QUALITY:
             answer = response.text or "Mujhe jawab nahi mila."
 
             history.append({"role": "assistant", "text": answer})
-            save_memory(session_id, history)
+            if memory_enabled:
+                save_memory(session_id, history)
         except Exception:
             app.logger.exception("Gemini request failed")
             answer = "Gemini se abhi response nahi mil paaya. Internet ya server status check karke dobara try karein."
