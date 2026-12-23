@@ -327,6 +327,19 @@ function stopVoice(){
  if(window.speechSynthesis)window.speechSynthesis.cancel();
  voiceStatus.textContent="Voice stopped";
 }
+function cleanSpeechText(text){
+ return String(text||"")
+  .replace(/```[\s\S]*?```/g," code block omitted ")
+  .replace(/`([^`]*)`/g,"$1")
+  .replace(/!\[([^\]]*)\]\([^)]*\)/g,"$1")
+  .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
+  .replace(/https?:\/\/\S+/g,"")
+  .replace(/(\*\*|__|~~|\*|_|#+)/g,"")
+  .replace(/[>*`~]/g,"")
+  .replace(/^\s*[-+]\s+/gm,"")
+  .replace(/\s+/g," ")
+  .trim();
+}
 async function speakLast(){
  if(!lastAnswer){
   voiceStatus.textContent="No answer available to speak.";
@@ -358,7 +371,9 @@ async function speakLast(){
   });
   voices=synth.getVoices();
  }
- const u=new SpeechSynthesisUtterance(lastAnswer);
+ const speechText=cleanSpeechText(lastAnswer);
+ if(!speechText){voiceStatus.textContent='No readable text to speak.';return;}
+ const u=new SpeechSynthesisUtterance(speechText);
  u.lang=language;
  u.rate=rate;
  u.pitch=pitch;
