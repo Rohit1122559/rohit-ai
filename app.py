@@ -593,5 +593,16 @@ def rohit_pwa_service_worker():
     return response
 # END ROHIT_PWA_INSTALL_V1
 
+@app.get("/robots.txt")
+def rohit_robots_txt():
+    from pathlib import Path
+    return app.response_class(Path("robots.txt").read_text(), mimetype="text/plain")
+
+@app.get("/sitemap.xml")
+def rohit_sitemap_xml():
+    from pathlib import Path
+    return app.response_class(Path("sitemap.xml").read_text(), mimetype="application/xml")
+
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
