@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rohit-ai-b35x.onrender.com/sitemap.xml

@@ -118,6 +118,19 @@ input,textarea,select{border-radius:12px!important;background:#151c26!important;
 footer{color:#a7b2c0;letter-spacing:1px}
 @media(max-width:750px){main{padding:12px}.panel{padding:15px;border-radius:16px}.tool{min-height:66px}header{padding-left:14px;padding-right:14px}}
 </style>
+<!-- ROHIT_PWA_INSTALL_V1 -->
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#101a32">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ROHIT AI">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="/static/rohit-app-icon-192.png">
+<!-- END ROHIT_PWA_INSTALL_V1 -->
+
+<meta name="description" content="ROHIT AI by Rohit Tayal — personal AI assistant with voice, memory and smart tools.">
+<meta property="og:title" content="ROHIT AI | Powered by Rohit Tayal">
+<meta property="og:description" content="Explore the ROHIT AI personal assistant.">
 </head>
 <body>
 <div class="stars"></div>
@@ -190,6 +203,7 @@ footer{color:#a7b2c0;letter-spacing:1px}
    <button onclick="openWorkspace('memory')">Memory</button>
    <button onclick="openWorkspace('skills')">Skills</button>
    <button onclick="openWorkspace('notes')">Cloud Notes</button>
+   <button onclick="openWorkspace('reminders')">Reminders</button>
    <button onclick="openWorkspace('world')">Your World</button>
    <button onclick="openWorkspace('voice')">Voice</button>
    <button onclick="openWorkspace('character')">Character</button>
@@ -505,6 +519,8 @@ async function renderWorkspace(section){
     x.appendChild(b);list.appendChild(x);
    });
    if(!(d.notes||[]).length)list.textContent="No saved notes yet.";
+  }else if(section==="reminders"){
+   await renderReminderPanel();
   }else if(section==="world"){
    wc.innerHTML='<h3>Your World</h3><button id="refresh-world">REFRESH UPDATES</button><div id="ws-world" class="ws-item">Press refresh to load updates.</div>';
    document.getElementById("refresh-world").onclick=async()=>{
@@ -630,6 +646,122 @@ async function rohitPhase1ClearMemory(){
  document.getElementById('rohitPhase1MemoryStatus').textContent=r.ok?'Memory clear request sent':'Clear failed';
 }
 </script>
+
+
+<script>
+async function renderReminderPanel(){
+ const wc=document.getElementById("ws-content");
+ wc.innerHTML='<h3>ROHIT AI REMINDERS</h3><p>Create reminders. Keep this page open and allow browser notifications for alerts.</p><div class="ws-item"><label>Reminder title</label><input id="rem-title" maxlength="100" placeholder="Enter reminder"><label>Due date and time (optional)</label><input id="rem-due" type="datetime-local"><button id="rem-add">ADD REMINDER</button><button id="rem-notify">ENABLE NOTIFICATIONS</button><p id="rem-status" aria-live="polite"></p></div><div id="rem-list">Loading reminders...</div>';
+ const status=document.getElementById("rem-status");
+ const list=document.getElementById("rem-list");
+ async function refresh(){
+  try{
+   const d=await api("/api/pro/reminders");
+   list.innerHTML="";
+   const items=d.reminders||[];
+   if(!items.length){list.textContent="No reminders saved.";return;}
+   items.forEach(item=>{
+    const box=document.createElement("div");box.className="ws-item";
+    const title=document.createElement("strong");title.textContent=item.title||"Reminder";box.appendChild(title);
+    const due=document.createElement("p");due.textContent=item.due_at?"Due: "+new Date(item.due_at).toLocaleString():"No due date";box.appendChild(due);
+    const del=document.createElement("button");del.textContent="DELETE";
+    del.onclick=async()=>{if(!confirm("Delete this reminder?"))return;try{await api("/api/pro/reminders/"+encodeURIComponent(item.id),{method:"DELETE"});
+     try{
+      const key="rohit_notified_reminders";
+      const seen=JSON.parse(localStorage.getItem(key)||"[]");
+      localStorage.setItem(key,JSON.stringify(Array.isArray(seen)?seen.filter(id=>id!==item.id):[]));
+     }catch(_){}
+     await refresh();}catch(e){status.textContent=e.message;}};
+    box.appendChild(del);list.appendChild(box);
+   });
+  }catch(e){list.textContent="Could not load reminders: "+e.message;}
+ }
+ document.getElementById("rem-add").onclick=async()=>{
+  const title=document.getElementById("rem-title").value.trim();
+  const due=document.getElementById("rem-due").value;
+  if(!title){status.textContent="Please enter a reminder title.";return;}
+  try{
+   const payload={title};
+   if(due){const dt=new Date(due);if(Number.isNaN(dt.getTime())){status.textContent="Invalid date/time.";return;}payload.due_at=dt.toISOString();}
+   await api("/api/pro/reminders",{method:"POST",body:JSON.stringify(payload)});
+   document.getElementById("rem-title").value="";
+   document.getElementById("rem-due").value="";
+   status.textContent="Reminder saved.";
+   refresh();
+  }catch(e){status.textContent=e.message;}
+ };
+ document.getElementById("rem-notify").onclick=async()=>{
+  if(!("Notification" in window)){status.textContent="Notifications are not supported by this browser.";return;}
+  const permission=await Notification.requestPermission();
+  status.textContent=permission==="granted"?"Notifications enabled. Keep ROHIT AI open for alerts.":"Notification permission was not granted.";
+ };
+ await refresh();
+}
+async function rohitCheckDueReminders(){
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ try{
+  const d=await fetch("/api/pro/reminders");
+  if(!d.ok)return;
+  const data=await d.json();
+  const now=Date.now();
+  const key="rohit_notified_reminders";
+  let seen=[];
+  try{seen=JSON.parse(localStorage.getItem(key)||"[]");if(!Array.isArray(seen))seen=[];}catch(_){seen=[];}
+  for(const item of (data.reminders||[])){
+   if(!item.due_at||item.completed||seen.includes(item.id))continue;
+   const due=Date.parse(item.due_at);
+   if(Number.isFinite(due)&&due<=now){
+    new Notification("ROHIT AI Reminder",{body:item.title||"Reminder"});
+    seen.push(item.id);
+   }
+  }
+  localStorage.setItem(key,JSON.stringify(seen.slice(-300)));
+ }catch(_){}
+}
+if(!window.rohitReminderTimer){
+ window.rohitReminderTimer=setInterval(rohitCheckDueReminders,30000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden)rohitCheckDueReminders();});
+}
+</script>
+
+<!-- ROHIT_PWA_INSTALL_V1 -->
+<style>
+#rohit-install-app{position:fixed;left:14px;bottom:17px;z-index:99999;border:1px solid #57c9ff;background:linear-gradient(120deg,#0754a0,#101d42);color:white;padding:13px 18px;border-radius:28px;font-weight:800;box-shadow:0 5px 24px #168cff66;cursor:pointer}
+#rohit-install-help{position:fixed;inset:auto 12px 75px 12px;z-index:99999;background:#101a32;color:white;padding:16px;border:1px solid #3989c9;border-radius:14px;display:none;max-width:440px;margin:auto}
+</style>
+<button id="rohit-install-app" type="button">⬇ Install ROHIT AI</button>
+<div id="rohit-install-help">To install on iPhone/iPad: open the Share menu in Safari and choose "Add to Home Screen". <button type="button" id="rohit-install-help-close">Close</button></div>
+<script>
+(()=>{
+ if(window.__rohitPwaInit)return;window.__rohitPwaInit=true;
+ let installEvent=null;
+ const btn=document.getElementById("rohit-install-app");
+ const help=document.getElementById("rohit-install-help");
+ if(!btn)return;
+ const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ if(standalone)btn.style.display="none";
+ window.addEventListener("beforeinstallprompt",e=>{
+  e.preventDefault();installEvent=e;btn.style.display="block";
+ });
+ btn.addEventListener("click",async()=>{
+  if(installEvent){
+   installEvent.prompt();
+   try{await installEvent.userChoice;}catch(_){}
+   installEvent=null;return;
+  }
+  if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+   help.style.display="block";return;
+  }
+  if(!standalone)alert("Install option browser menu mein check karein. Chrome/Edge mein address bar ke Install option ka use karein.");
+ });
+ document.getElementById("rohit-install-help-close").onclick=()=>help.style.display="none";
+ window.addEventListener("appinstalled",()=>{btn.style.display="none";});
+ if("serviceWorker" in navigator && location.protocol==="https:"){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{scope:"/"}).catch(e=>console.warn("PWA worker:",e)));
+ }
+})();
+</script>
+<!-- END ROHIT_PWA_INSTALL_V1 -->
 
 </body>
 </html>

@@ -575,5 +575,23 @@ def your_world():
 from rohit_professional import professional_bp
 app.register_blueprint(professional_bp)
 
+
+# ROHIT_PWA_INSTALL_V1
+@app.get("/manifest.json")
+def rohit_pwa_manifest():
+    from pathlib import Path
+    response = app.response_class(Path("manifest.json").read_text(), mimetype="application/manifest+json")
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+
+@app.get("/sw.js")
+def rohit_pwa_service_worker():
+    from pathlib import Path
+    response = app.response_class(Path("sw.js").read_text(), mimetype="application/javascript")
+    response.headers["Service-Worker-Allowed"] = "/"
+    response.headers["Cache-Control"] = "no-cache"
+    return response
+# END ROHIT_PWA_INSTALL_V1
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)

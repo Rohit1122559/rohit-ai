@@ -4,3 +4,4 @@ memory.json
 profile.json
 .env
 *.log
+.flask_secret_key
