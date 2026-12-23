@@ -218,6 +218,21 @@ function addMessage(text,role){
  chat.scrollTop=chat.scrollHeight;
  return div;
 }
+
+function speakThinking(){
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+ try{
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance("मैं अभी आपके सवाल का जवाब खोज रहा हूँ। कृपया थोड़ा इंतज़ार करें।");
+  u.lang=localStorage.getItem("rohit_voice_language")||"hi-IN";
+  u.rate=Number(localStorage.getItem("rohit_voice_rate"))||1;
+  u.pitch=Number(localStorage.getItem("rohit_voice_pitch"))||1;
+  u.volume=Number(localStorage.getItem("rohit_voice_volume"))||1;
+  const name=localStorage.getItem("rohit_voice_name");
+  u.voice=window.speechSynthesis.getVoices().find(v=>v.name===name)||null;
+  window.speechSynthesis.speak(u);
+ }catch(e){console.warn("Thinking voice unavailable:",e);}
+}
 async function ask(){
  const q=questionInput.value.trim();
  if(!q||isRequesting)return;
@@ -226,6 +241,7 @@ async function ask(){
  const pending=addMessage("ROHIT AI is thinking...","ai");
  isRequesting=true;
   document.body.classList.add("ai-thinking");
+ speakThinking();
  document.getElementById("send").disabled=true;
  try{
   const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,character:localStorage.getItem("rohit_character_style")||"friendly",character_name:localStorage.getItem("rohit_character_name")||"ROHIT CORE",character_story:localStorage.getItem("rohit_character_story")||"Personal AI assistant",character_creativity:localStorage.getItem("rohit_character_creativity")||50,character_detail:localStorage.getItem("rohit_character_detail")||65,character_warmth:localStorage.getItem("rohit_character_warmth")||70})});
@@ -253,50 +269,118 @@ questionInput.addEventListener("keydown",e=>{if(e.key==="Enter")ask();});
 
 function listen(){
  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){voiceStatus.textContent="Voice recognition not supported in this browser.";return;}
+ if(!SpeechRecognition){
+  voiceStatus.textContent="Microphone recognition unsupported. Try Chrome.";
+  return;
+ }
+ if(!window.isSecureContext){
+  voiceStatus.textContent="Microphone needs HTTPS or localhost.";
+  return;
+ }
  stopVoice();
- recognition=new SpeechRecognition();
- recognition.lang=document.getElementById("voiceLanguage").value;
- recognition.interimResults=false;
- recognition.onstart=()=>{voiceStatus.textContent="Listening...";document.body.classList.add("ai-listening");};
- recognition.onresult=e=>{
-  questionInput.value=e.results[0][0].transcript;
-  voiceStatus.textContent="Voice received";
-  ask();
- };
- recognition.onerror=e=>voiceStatus.textContent="Voice error: "+e.error;
- recognition.onend=()=>{document.body.classList.remove("ai-listening");if(voiceStatus.textContent==="Listening...")voiceStatus.textContent="Voice stopped";};
- recognition.start();
+ try{
+  recognition=new SpeechRecognition();
+  recognition.lang=document.getElementById("voiceLanguage")?.value||"hi-IN";
+  recognition.interimResults=false;
+  recognition.continuous=false;
+  recognition.onstart=()=>{
+   voiceStatus.textContent="Listening...";
+   document.body.classList.add("ai-listening");
+  };
+  recognition.onresult=e=>{
+   const text=e.results?.[0]?.[0]?.transcript;
+   if(text){
+    questionInput.value=text;
+    voiceStatus.textContent="Voice received";
+    ask();
+   }
+  };
+  recognition.onerror=e=>{
+   const messages={
+    "not-allowed":"Microphone permission denied. Allow microphone in browser settings.",
+    "service-not-allowed":"Speech recognition service blocked.",
+    "audio-capture":"Microphone not detected.",
+    "no-speech":"No speech detected. Try again.",
+    "network":"Speech recognition network error.",
+    "aborted":"Listening cancelled."
+   };
+   voiceStatus.textContent=messages[e.error]||("Voice error: "+e.error);
+   document.body.classList.remove("ai-listening");
+  };
+  recognition.onend=()=>{
+   document.body.classList.remove("ai-listening");
+   if(voiceStatus.textContent==="Listening...")voiceStatus.textContent="Voice stopped";
+   recognition=null;
+  };
+  recognition.start();
+ }catch(e){
+  recognition=null;
+  document.body.classList.remove("ai-listening");
+  voiceStatus.textContent="Microphone start failed: "+e.message;
+ }
 }
 function stopVoice(){
  document.body.classList.remove("ai-listening");
- if(recognition){try{recognition.stop();}catch(e){}recognition=null;}
+ const current=recognition;
+ recognition=null;
+ if(current){try{current.stop();}catch(e){}}
  if(window.speechSynthesis)window.speechSynthesis.cancel();
  voiceStatus.textContent="Voice stopped";
 }
-function speakLast(){
- if(!lastAnswer)return;
- if(!window.speechSynthesis){
-  voiceStatus.textContent="Speech output unavailable.";
+async function speakLast(){
+ if(!lastAnswer){
+  voiceStatus.textContent="No answer available to speak.";
   return;
  }
- const language=document.getElementById("voiceLanguage")?.value||"en-IN";
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+  voiceStatus.textContent="Speech output unavailable in this browser.";
+  return;
+ }
+ const synth=window.speechSynthesis;
+ const language=document.getElementById("voiceLanguage")?.value||"hi-IN";
  const rate=Number(localStorage.getItem("rohit_voice_rate")||"1");
  const pitch=Number(localStorage.getItem("rohit_voice_pitch")||"1");
  const volume=Number(localStorage.getItem("rohit_voice_volume")||"1");
  const selected=localStorage.getItem("rohit_voice_name")||"";
- window.speechSynthesis.cancel();
+ synth.cancel();
+ let voices=synth.getVoices();
+ if(!voices.length){
+  await new Promise(resolve=>{
+   let finished=false;
+   const done=()=>{
+    if(finished)return;
+    finished=true;
+    synth.removeEventListener?.("voiceschanged",done);
+    resolve();
+   };
+   synth.addEventListener?.("voiceschanged",done);
+   setTimeout(done,1500);
+  });
+  voices=synth.getVoices();
+ }
  const u=new SpeechSynthesisUtterance(lastAnswer);
  u.lang=language;
  u.rate=rate;
  u.pitch=pitch;
  u.volume=volume;
- const voices=window.speechSynthesis.getVoices();
- u.voice=voices.find(v=>v.name===selected)||voices.find(v=>v.lang.toLowerCase()===language.toLowerCase())||null;
- u.onstart=()=>{voiceStatus.textContent="Speaking...";document.body.classList.add("ai-speaking");};
- u.onend=()=>{voiceStatus.textContent="Voice ready";document.body.classList.remove("ai-speaking");};
- u.onerror=()=>{voiceStatus.textContent="Voice playback error";document.body.classList.remove("ai-speaking");};
- window.speechSynthesis.speak(u);
+ u.voice=voices.find(v=>v.name===selected)||voices.find(v=>v.lang.toLowerCase()===language.toLowerCase())||voices.find(v=>v.lang.toLowerCase().startsWith(language.split("-")[0].toLowerCase()))||null;
+ u.onstart=()=>{
+  voiceStatus.textContent="Speaking...";
+  document.body.classList.add("ai-speaking");
+ };
+ u.onend=()=>{
+  voiceStatus.textContent="Voice ready";
+  document.body.classList.remove("ai-speaking");
+ };
+ u.onerror=e=>{
+  voiceStatus.textContent="Speaker error: "+(e.error||"playback failed");
+  document.body.classList.remove("ai-speaking");
+ };
+ try{synth.speak(u);}
+ catch(e){
+  voiceStatus.textContent="Speaker error: "+e.message;
+  document.body.classList.remove("ai-speaking");
+ }
 }
 async function loadWorld(){
  const out=document.getElementById("world-output");

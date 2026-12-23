@@ -18,6 +18,9 @@ from google import genai
 from pc_companion import plan_command
 
 app = Flask(__name__)
+from rohit_scheduler import scheduler_bp
+app.register_blueprint(scheduler_bp)
+
 # Production deployments should set FLASK_SECRET_KEY and GEMINI_API_KEY in Render.
 # Never put either secret in source control or send it in chat.
 _secret_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".flask_secret_key")
