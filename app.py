@@ -379,10 +379,10 @@ def ask():
             save_preference(session_id, preference)
             answer = "Theek hai, main ye preference yaad rakhunga: " + preference
 
-    elif "time" in low or "समय" in q:
+    elif re.search(r"\b(?:what time is it|current time|time now|tell me the time|samay kya hai|kitne baje)\b", low) or re.search(r"(?:समय क्या है|अभी कितने बजे|कितने बजे हैं)", q):
         answer = "Abhi samay hai " + datetime.now().strftime("%I:%M %p")
 
-    elif "date" in low or "तारीख" in q:
+    elif re.search(r"\b(?:what is the date|today.s date|current date|date today|tell me the date)\b", low) or re.search(r"(?:आज की तारीख|आज कौन सी तारीख)", q):
         answer = "Aaj ki date hai " + datetime.now().strftime("%d-%m-%Y")
 
     elif re.fullmatch(r"[0-9+\-*/().\s]+", q):
@@ -391,10 +391,10 @@ def ask():
             answer = "Answer: " + str(result)
         except:
             answer = "Calculation sahi format mein likho, jaise 25+10."
-    elif re.search(r"\b(?:hello|hi)\b", low) or "नमस्ते" in q or "नमस्कार" in q:
+    elif re.fullmatch(r"(?:hello|hi|hey|नमस्ते|नमस्कार)[!. ]*", q.strip(), re.IGNORECASE):
         answer = "Namaste! Main ROHIT AI hoon. Aapki kya madad kar sakta hoon?"
 
-    elif "help" in low or "मदद" in q:
+    elif re.fullmatch(r"(?:help|मदद|तुम क्या कर सकते हो|what can you do)[?.! ]*", q.strip(), re.IGNORECASE):
         answer = "Mujhse naam, date, time aur calculation pooch sakte ho."
 
     else:
